@@ -1,0 +1,8 @@
+# Merge only if needed; never overwrite config.toml.
+# Applies globally. Use actual client schema; unsupported settings must be omitted.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 4
+# Legacy V1 nesting only; V2 may ignore max_depth:
+# max_depth = 2
+# Root model is selected per session, role models set in TOML.

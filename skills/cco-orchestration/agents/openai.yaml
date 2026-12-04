@@ -1,0 +1,7 @@
+interface:
+  display_name: "CCO Orchestration"
+  short_description: "Explicit multi-agent software development"
+  default_prompt: "$cco-orchestration READY"
+
+policy:
+  allow_implicit_invocation: false
