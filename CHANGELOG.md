@@ -1,5 +1,12 @@
 # Changelog
 
+## v6.0 — throughput-first batch delivery
+- Replaced 1–2-task micro-waves and 1–3-file routine ceiling with a reusable discovery queue (6–12 candidates when justified), 4–10-item or module-sized waves and broad coherent leases.
+- Coordinator directly implements low-risk fixes, tests, integration and material docs; Luna implementer handles multi-module design/delivery, tests and documentation. Sol reserved for genuine complexity/high risk or repeated failure.
+- One consolidated risk-based verification owner per ordinary wave, no mandatory per-item reviewer/test-writer/docs agent; reuse valid evidence, batch repairs, preserve HIGH/final/specialist gates.
+- One local verified-wave commit by coordinator in authorized write modes by default; NO_COMMIT override, AUDIT off, no push or user changes.
+- Compact throughput reporting and regression validation for new routing, batching and Git guardrails; models and 15 roles unchanged.
+
 ## v5.0
 - Replaced Innovation with Web Research, Skill Manager and Prompt Engineer (Terra/medium). 15 global roles, prior Luna/Sol settings preserved.
 - Multi-source evidence, counterevidence, explicit uncertainty.

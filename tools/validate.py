@@ -42,6 +42,17 @@ for p in [*agents.glob("*.toml"), skill / "SKILL.md", *skill.glob("references/*.
 orch = (agents / "cco_orchestrator.toml").read_text(encoding="utf-8")
 assert all("cco_" + n in orch for n in ("web_research", "skill_manager", "prompt_engineer"))
 assert "Never call Product QA" in orch
+assert "4–10" in orch and "6–12" in orch and "directly implement low-risk" in orch
+assert "at most one independent verifier call" in orch and "NO_COMMIT" in orch
 sup = (skill / "references/SUPERVISOR.md").read_text(encoding="utf-8")
 assert "Root never calls Architect" in sup and "coordinator-only" in sup
-print("PASS: 15 roles, model assignments, routing, skill references and config")
+protocol = (skill / "references/PROTOCOL.md").read_text(encoding="utf-8")
+assert all(tag in protocol for tag in ("LOW:", "STANDARD:", "HIGH:", "LOCAL_COMMIT", "NO_COMMIT", "NOT_COMMITTED", "Never use git add -A"))
+impl = (agents / "cco_implementer.toml").read_text(encoding="utf-8")
+assert "multiple modules" in impl and "No fixed 1–3-file ceiling" in impl
+arch = (agents / "cco_architect.toml").read_text(encoding="utf-8")
+assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in arch
+assert "one compact report per substantial wave" in sup and "does not approve each package" in sup
+for n in ("implementer", "architect", "debugger", "docs", "test_writer", "reviewer", "verifier", "optimizer", "discovery"):
+    assert "Do not stage or commit" in (agents / f"cco_{n}.toml").read_text(encoding="utf-8"), n
+print("PASS: 15 roles, models, routing, references, batch risk gates and Git policy")
