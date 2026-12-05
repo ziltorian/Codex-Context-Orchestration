@@ -53,6 +53,6 @@ assert "multiple modules" in impl and "No fixed 1–3-file ceiling" in impl
 arch = (agents / "cco_architect.toml").read_text(encoding="utf-8")
 assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in arch
 assert "one compact report per substantial wave" in sup and "does not approve each package" in sup
-for n in ("implementer", "architect", "debugger", "docs", "test_writer", "reviewer", "verifier", "optimizer", "discovery"):
+for n in sorted(expected - {"orchestrator"}):
     assert "Do not stage or commit" in (agents / f"cco_{n}.toml").read_text(encoding="utf-8"), n
 print("PASS: 15 roles, models, routing, references, batch risk gates and Git policy")
