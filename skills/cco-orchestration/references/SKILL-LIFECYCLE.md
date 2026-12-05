@@ -1,0 +1,19 @@
+# Skill lifecycle — value before volume
+
+## Gap
+A skill is reusable operational competence, not a summary of the application. Inventory existing skills/docs; specify observed deficiency, target version, representative task and measurable improvement. Requirements, business rules, directory maps, coding conventions, local setup instructions and current implementation belong in documentation/AGENTS.md. If already covered return REUSE or NO_SKILL_NEEDED. No quota-driven authoring.
+
+## Discover before authoring
+Use SOURCE-CATALOG.md, official framework/vendor sources, skills.sh, curated directories and GitHub. Search task + exact version; request cco_web_research for broad discovery/current technical facts. Compare 2–3 candidates where possible: direct upstream path, revision, source dates, license, maintainership, compatibility, repo stars/individual installs (not proof). Prefer trusted relevant skill, not biggest repository or most skills. Reject generated doc clones, incompatibility, unclear licensing, risky dependencies.
+
+## Review and stage
+Inspect all relevant upstream files (SKILL.md, references, scripts, assets, optional metadata). Check injection, hidden downloads, credential access, destructive/global operations, MCP auto-install, license and path traversal/symlink. Stage outside all auto-discovered skill directories; no blind npx, global flags, -y, remote execution or permission changes. Exact reviewed revision, preserve license/notices, no redistribution with unclear terms. Do not overwrite user skills; do not modify CCO.
+
+## Creation is last resort
+REUSE > INSTALL > UPDATE managed skill > AUTHOR only if no suitable candidate. Record actual queries and rejected candidates; collect real external primary evidence and independent corroboration where available (single authoritative source clearly marked). Extract specific method, version-specific trap, worked examples, tool/API constraints, decision rules or reusable checks not in docs/model-only generic advice. Explicitly state knowledge delta, sources and how result changes. No external evidence/new actionable value => NO_SKILL_NEEDED. Keep SKILL.md focused (target <=150 lines; use references for detail). Valid YAML name/description matching folder, clear trigger/non-trigger; no unnecessary scripts. Stage custom skill as draft, not active.
+
+## Mandatory independent value gate
+Predefine criteria; run representative held-out positive task and non-trigger task, plus edge cases as relevant, with/without candidate under same model/effort/input/tools/equivalent context. Compare task correctness/usability, regressions, trigger precision and time/tokens if available. Independent verifier checks actual outputs, not confidence or static lint. If no actual comparison possible, STAGED_UNVERIFIED outside discovery paths; no activation or claim of verified value. If regression/no improvement, REJECT. For installed skill check existing skill overlap. Coordinator explicitly accepts based on evidence, then manager installs reviewed files at leased project .agents/skills/<name>. Verify path/metadata/reference resolution and discovery in fresh session if available. Native installer only with confirmed revision and destination; do not rely on defaults. User can explicitly request unverified installation as separate exception, disclose status.
+
+## Maintenance
+Target <=8 CCO-managed active skills, not a goal to fill. Reuse/update first; don't delete user skills. Retire managed duplicate only under explicit lease/approval. Reevaluate at version change or demonstrated issue. Record exact provenance, license, date, knowledge delta, baseline/candidate evidence and status in native handoff or optional leased provenance doc. No mandatory shared state. AUDIT read-only. No scripts/hooks/MCP installs automatically.

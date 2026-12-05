@@ -1,12 +1,12 @@
 # Mode contracts
 
-All modes follow user requirements, project instructions, actual permissions and existing user changes. Root delegates; orchestrator owns bounded waves and evidence. Stop/Cancel overrides every mode. No mandatory CCO files in projects.
+All modes follow user requirements, project instructions, actual permissions and existing user changes. Root delegates; orchestrator owns bounded waves and evidence. Stop/Cancel overrides every mode. No mandatory CCO files in projects. Skill Manager only real capability gaps; independent value gate before activation. Prompt Engineer owns runtime AI artifacts; Web Research verifies current evidence. FIX/E2E/READY only scoped blockers, AUDIT read-only. No artificial skill/prompt work.
 
 ## BUILD — bounded MVP
 Discover idea/spec and existing state. Architect BOOTSTRAP if foundation absent. Minimal coherent stack, runnable vertical slice, then documented core workflows. Gates: core requirements traced to real implementation; dependencies and reproducible start instructions; actual build/run and applicable tests; core E2E on disposable data; root-only final Product QA; residual risks and manual steps. Stop at requested MVP, not unlimited feature growth.
 
 ## DEVELOP — continuous
-Find justified useful tasks within agreed product direction; prioritize broken core flows, spec gaps, integration, tests and measurable improvements. Small waves, verified progress, QA every four productive waves/material change, Innovation at most every six proactive waves or concrete trigger. Continue beyond first milestone until user stops, real blocker, limit, or no justified tasks after independent discovery and applicable specialist checks.
+Find justified useful tasks within agreed product direction; prioritize broken core flows, spec gaps, integration, tests and measurable improvements. Small waves, verified progress, QA every four productive waves/material change, Web Research at most every six proactive waves or concrete trigger. Continue beyond first milestone until user stops, real blocker, limit, or no justified tasks after independent discovery and applicable specialist checks.
 
 ## FIX — bounded stabilization
 No new features, cosmetic redesign or needless architectural rewrite. Inventory and reproduce failures; fix root causes, add regression checks, rerun relevant suites. Architect only on documented triggers. QA for material workflow change. Gates: scoped defects fixed/verified or explicitly blocked, no known new regression, exact commands/results. Skipped tests are not PASS.

@@ -1,0 +1,9 @@
+# Совместимость Codex — 5 декабря 2026
+
+Сверено с [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), [Build skills](https://learn.chatgpt.com/docs/build-skills), [Config reference](https://learn.chatgpt.com/docs/config-file/config-reference), [Hooks](https://learn.chatgpt.com/docs/hooks).
+- Один standalone TOML на роль, обязательны name, description, developer_instructions; model/reasoning override. Глобальные ~/.codex/agents (CODEX_HOME при наличии), проектные .codex/agents.
+- Sandbox/approval/provider/MCP наследуются от родителя, не переопределяются custom agent TOML. Поддерживаемый features.request_permissions_tool=false у трёх новых ролей уменьшает поверхность инструментов, не создаёт ACL. Leases и маршрутизация — инструкции.
+- [agents] enabled, max_concurrent_threads_per_session поддерживаются, max_threads — legacy alias. max_depth не указан в актуальной публичной таблице: не включаем устаревший параметр по умолчанию. Используем фактически доступные инструменты, без выдуманных вызовов. Вложенность, модели и сеть зависят от клиента/аккаунта.
+- Skill: ~/.agents/skills, проектная .agents/skills, YAML name/description, references, agents/openai.yaml policy.allow_implicit_invocation=false. Не даёт новых разрешений. Установщик может иметь другой default destination, всегда проверять точный путь.
+- Hooks: command и mcp_tool поддерживаются, prompt/agent handlers могут парситься, но пропускаться. Изменённые хуки требуют доверия; выходные поля зависят от события (PreToolUse не принимает ряд полей Stop). Не добавляем глобальные хуки, Stop loop или обход trust. Для принуждения предпочтительны узкие детерминированные проверки проекта/CI.
+- Live-тест авторизованного Codex не выполнен. Проверить свежую сессию, версии/модели, доступ к references, вложенность, web, eval и остановку. См. VALIDATION.md.
