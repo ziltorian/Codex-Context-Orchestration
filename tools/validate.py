@@ -35,7 +35,10 @@ config = tomllib.loads((root / "config-optional.toml").read_text(encoding="utf-8
 assert config["agents"]["enabled"] is True
 assert "hooks" not in config and not list(root.rglob("hooks.json"))
 for p in [skill / "SKILL.md", *skill.glob("references/*.md"), root / "README.md"]:
-    for link in re.findall(r"\]\(([^)]+)\)", p.read_text(encoding="utf-8")):
+    text = p.read_text(encoding="utf-8")
+    # Ignore fenced examples: template links refer to the target project, not this Skill.
+    text = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", text)
+    for link in re.findall(r"\]\(([^)]+)\)", text):
         if not link.startswith(("http://", "https://", "#")):
             assert (p.parent / link.split("#", 1)[0]).exists(), (p, link)
 for p in [*agents.glob("*.toml"), skill / "SKILL.md", *skill.glob("references/*.md")]:
@@ -55,7 +58,9 @@ arch = (agents / "cco_architect.toml").read_text(encoding="utf-8")
 assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in arch
 assert "one compact report per substantial wave" in sup and "does not approve each package" in sup
 for n in sorted(expected - {"orchestrator"}):
-    assert "Do not stage or commit" in (agents / f"cco_{n}.toml").read_text(encoding="utf-8"), n
+    leaf_text = (agents / f"cco_{n}.toml").read_text(encoding="utf-8")
+    assert "Do not stage or commit" in leaf_text, n
+    assert "USER_REQUESTS" in leaf_text and "ROADMAP" in leaf_text, n
 documentation = (skill / "references/DOCUMENTATION.md").read_text(encoding="utf-8")
 migration = (skill / "references/MIGRATION.md").read_text(encoding="utf-8")
 assert all(n in documentation for n in ("README.md", "docs/FEATURES.md", "docs/ROADMAP.md", "docs/USER_REQUESTS.md", "SHA-256", "READY", "EACH wave", "untracked and ignored"))
