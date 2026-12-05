@@ -1,5 +1,11 @@
 # Changelog
 
+## v7.0 — compact product documentation and live user intake
+- Four canonical documents: public README, factual FEATURES, durable ROADMAP, user-owned USER_REQUESTS; optional curated recent updates, no new mandatory changelog.
+- Restore context in bare DEVELOP; check actual inbox contents at every wave boundary, group free-form feedback into actionable tasks and preserve user prose, coordinator-only verified READY append or deferred status in ROADMAP.
+- Explicit DOCS MIGRATE/REWRITE, preservation-first inventory/backup, no implicit migration or blanket deletion; exact retirement authorization and recoverability required.
+- Templates, source-backed documentation standard, role ownership and validation; preserve v6 batching, v5 specialist gates, 15 roles and models.
+
 ## v6.0 — throughput-first batch delivery
 - Replaced 1–2-task micro-waves and 1–3-file routine ceiling with a reusable discovery queue (6–12 candidates when justified), 4–10-item or module-sized waves and broad coherent leases.
 - Coordinator directly implements low-risk fixes, tests, integration and material docs; Luna implementer handles multi-module design/delivery, tests and documentation. Sol reserved for genuine complexity/high risk or repeated failure.

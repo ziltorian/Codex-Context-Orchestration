@@ -27,7 +27,8 @@ skill = root / "skills" / "cco-orchestration"
 assert (skill / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: cco-orchestration\n")
 assert "allow_implicit_invocation: false" in (skill / "agents" / "openai.yaml").read_text(encoding="utf-8")
 refs = {"SUPERVISOR", "MODES", "PROTOCOL", "SPECIALISTS", "WEB-RESEARCH",
-        "SKILL-LIFECYCLE", "PROMPT-ENGINEERING", "SOURCE-CATALOG"}
+        "SKILL-LIFECYCLE", "PROMPT-ENGINEERING", "SOURCE-CATALOG",
+        "DOCUMENTATION", "DOCUMENTATION-TEMPLATES", "MIGRATION"}
 for name in refs:
     assert (skill / "references" / f"{name}.md").is_file(), name
 config = tomllib.loads((root / "config-optional.toml").read_text(encoding="utf-8"))
@@ -55,4 +56,10 @@ assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in ar
 assert "one compact report per substantial wave" in sup and "does not approve each package" in sup
 for n in sorted(expected - {"orchestrator"}):
     assert "Do not stage or commit" in (agents / f"cco_{n}.toml").read_text(encoding="utf-8"), n
-print("PASS: 15 roles, models, routing, references, batch risk gates and Git policy")
+documentation = (skill / "references/DOCUMENTATION.md").read_text(encoding="utf-8")
+migration = (skill / "references/MIGRATION.md").read_text(encoding="utf-8")
+assert all(n in documentation for n in ("README.md", "docs/FEATURES.md", "docs/ROADMAP.md", "docs/USER_REQUESTS.md", "SHA-256", "READY", "EACH wave", "untracked and ignored"))
+assert all(n in migration for n in ("DOCS MIGRATE", "DOCS REWRITE", "exact paths", "recoverable", "USER_REQUESTS"))
+assert "USER_REQUESTS" in orch and "DOCS MIGRATE/REWRITE" in orch
+assert "USER_REQUESTS" in protocol and "DOCS MIGRATE/REWRITE" in protocol
+print("PASS: 15 roles, models, routing, references, batch gates, Git and documentation policy")
