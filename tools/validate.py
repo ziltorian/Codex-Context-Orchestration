@@ -67,4 +67,6 @@ assert all(n in documentation for n in ("README.md", "docs/FEATURES.md", "docs/R
 assert all(n in migration for n in ("DOCS MIGRATE", "DOCS REWRITE", "exact paths", "recoverable", "USER_REQUESTS"))
 assert "USER_REQUESTS" in orch and "DOCS MIGRATE/REWRITE" in orch
 assert "USER_REQUESTS" in protocol and "DOCS MIGRATE/REWRITE" in protocol
+skill_text = (skill / "SKILL.md").read_text(encoding="utf-8")
+assert "DOCS MIGRATE" in skill_text and "docs/USER_REQUESTS.md" in skill_text
 print("PASS: 15 roles, models, routing, references, batch gates, Git and documentation policy")
