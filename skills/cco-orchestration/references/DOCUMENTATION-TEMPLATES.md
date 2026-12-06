@@ -66,3 +66,12 @@ Write requests, observations and ideas here in any form and at any time.
 Agents read this file; only verified completion markers may be appended by CCO's coordinator.
 ```
 For an existing user file never add or replace the template. Only coordinator may append a single READY line per fully verified fingerprint as specified in DOCUMENTATION.md.
+
+## docs/USER_REQUIREMENTS.md (Supervisor only)
+```markdown
+# Direct user requirements
+
+- CR-001 — [concise user goal]; scope: [explicit scope]; constraints: [actual]; acceptance: [user-specified, or not specified].
+- CR-002 — [changed requirement, supersedes CR-001 if explicitly changed].
+```
+Only root records substantive direct chat requests. Do not copy chat transcripts, agent plans or secrets. No entry for bare DEVELOP. All other roles read-only. Do not recreate externally deleted ledger.

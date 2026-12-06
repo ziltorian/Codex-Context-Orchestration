@@ -16,7 +16,7 @@ for role in sorted(expected):
     assert data["name"] == p.stem
     assert data["description"] and data["developer_instructions"]
     model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role == "architect" else "gpt-6-luna"
-    effort = "high" if role == "architect" else "low" if role in {"docs", "researcher"} else "medium"
+    effort = "medium" if role in terra else "high"
     assert data["model"] == model and data["model_reasoning_effort"] == effort, p
     assert not ({"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"} & data.keys()), p
     if role in {"web_research", "skill_manager", "prompt_engineer"}:
@@ -28,7 +28,7 @@ assert (skill / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: c
 assert "allow_implicit_invocation: false" in (skill / "agents" / "openai.yaml").read_text(encoding="utf-8")
 refs = {"SUPERVISOR", "MODES", "PROTOCOL", "SPECIALISTS", "WEB-RESEARCH",
         "SKILL-LIFECYCLE", "PROMPT-ENGINEERING", "SOURCE-CATALOG",
-        "DOCUMENTATION", "DOCUMENTATION-TEMPLATES", "MIGRATION"}
+        "DOCUMENTATION", "DOCUMENTATION-TEMPLATES", "MIGRATION", "CONCURRENT-CHANGES", "SIMPLICITY"}
 for name in refs:
     assert (skill / "references" / f"{name}.md").is_file(), name
 config = tomllib.loads((root / "config-optional.toml").read_text(encoding="utf-8"))
@@ -56,11 +56,12 @@ impl = (agents / "cco_implementer.toml").read_text(encoding="utf-8")
 assert "multiple modules" in impl and "No fixed 1–3-file ceiling" in impl
 arch = (agents / "cco_architect.toml").read_text(encoding="utf-8")
 assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in arch
-assert "one compact report per substantial wave" in sup and "does not approve each package" in sup
+assert "one compact report per substantial wave" in sup and "no micro-approvals" in sup
 for n in sorted(expected - {"orchestrator"}):
     leaf_text = (agents / f"cco_{n}.toml").read_text(encoding="utf-8")
     assert "Do not stage or commit" in leaf_text, n
-    assert "USER_REQUESTS" in leaf_text and "ROADMAP" in leaf_text, n
+    assert "USER_REQUESTS" in leaf_text and "ROADMAP" in leaf_text and "USER_REQUIREMENTS" in leaf_text, n
+    assert "EXTERNAL" in leaf_text or "external/user-owned" in leaf_text, n
 documentation = (skill / "references/DOCUMENTATION.md").read_text(encoding="utf-8")
 migration = (skill / "references/MIGRATION.md").read_text(encoding="utf-8")
 assert all(n in documentation for n in ("README.md", "docs/FEATURES.md", "docs/ROADMAP.md", "docs/USER_REQUESTS.md", "SHA-256", "READY", "EACH wave", "untracked and ignored"))
@@ -69,4 +70,15 @@ assert "USER_REQUESTS" in orch and "DOCS MIGRATE/REWRITE" in orch
 assert "USER_REQUESTS" in protocol and "DOCS MIGRATE/REWRITE" in protocol
 skill_text = (skill / "SKILL.md").read_text(encoding="utf-8")
 assert "DOCS MIGRATE" in skill_text and "docs/USER_REQUESTS.md" in skill_text
-print("PASS: 15 roles, models, routing, references, batch gates, Git and documentation policy")
+assert "USER_REQUIREMENTS" in sup and "USER_REQUIREMENTS" in orch
+assert "never invoke or assign cco_skill_manager" in orch
+manager = (agents / "cco_skill_manager.toml").read_text(encoding="utf-8")
+assert "direct assignment from the actual root Supervisor" in manager
+assert "Only Supervisor" in sup and "EXTERNAL/USER_PROTECTED" in sup
+assert "docs/USER_REQUIREMENTS.md" in documentation
+assert "CONCURRENT-CHANGES.md" in protocol
+lifecycle = (skill / "references/SKILL-LIFECYCLE.md").read_text(encoding="utf-8")
+assert "Coordinator reports gaps, never invokes manager" in lifecycle
+assert "relays exact owned changes to coordinator for Git" in lifecycle
+assert "Supervisor reports gaps, never invokes manager" not in lifecycle
+print("PASS: 15 roles, Luna high, routing, batch gates, documentation, skill authority and external-change policy")

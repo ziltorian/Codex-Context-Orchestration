@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.0 — product direction, sole skill authority and concurrent user protection
+- Supervisor reads canonical product docs and owns concise direct chat requirements ledger USER_REQUIREMENTS.md; goals and acceptance passed to coordinator.
+- All ten Luna custom agents high reasoning; root Luna/high selected in client; Terra/Sol unchanged.
+- Supervisor alone directly invokes Skill Manager; only manager authors/installs/updates/restores development skills. Independent value gates retained.
+- Unknown deletions, staging, commits and modifications protected as external/user-owned; no automatic restoration, persistent compact tombstones.
+- Ponytail-inspired minimal complete solutions, reuse before new code, no plugin/hooks, preserve broad waves and safety.
+
 ## v7.0 — compact product documentation and live user intake
 - Four canonical documents: public README, factual FEATURES, durable ROADMAP, user-owned USER_REQUESTS; optional curated recent updates, no new mandatory changelog.
 - Restore context in bare DEVELOP; check actual inbox contents at every wave boundary, group free-form feedback into actionable tasks and preserve user prose, coordinator-only verified READY append or deferred status in ROADMAP.
