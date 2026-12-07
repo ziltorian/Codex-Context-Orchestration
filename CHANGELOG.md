@@ -1,5 +1,12 @@
 # Changelog
 
+## v9.0 — principal-engineer Supervisor
+- Recommended root GPT-6.2 Sol / High, optional Astra for exceptional complexity; all 15 subagent models unchanged.
+- Root may directly inspect targeted source, runtime evidence and external references, challenge assumptions, choose algorithm/architecture direction and course-correct repeated failures.
+- Outcome-based technical missions and domain-specific acceptance, not vague continuation or green-test metrics alone.
+- Compact skill router, proportional investigation and flexible brief/report depth; preserve v6–v8 safety, ownership, independent gates and batching.
+
+
 ## v8.0 — product direction, sole skill authority and concurrent user protection
 - Supervisor reads canonical product docs and owns concise direct chat requirements ledger USER_REQUIREMENTS.md; goals and acceptance passed to coordinator.
 - All ten Luna custom agents high reasoning; root Luna/high selected in client; Terra/Sol unchanged.

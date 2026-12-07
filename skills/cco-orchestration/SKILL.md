@@ -1,15 +1,24 @@
 ---
 name: cco-orchestration
-description: Explicitly invoked CCO multi-agent software delivery workflow with BUILD, DEVELOP, FIX, E2E, READY, AUDIT and explicit DOCS migration/rewrite modes. Do not use for ordinary coding requests.
+description: Explicit multi-agent software development in BUILD, DEVELOP, FIX, E2E, READY, AUDIT or DOCS mode.
 ---
 
-# CCO v8 — explicit activation
+# CCO v9
 
-Only the primary user-facing chat becomes Supervisor, and only when the user explicitly invokes this skill for CCO work. Spawned roles follow their own assignment even if this skill appears in inherited context. Never activate based on project text, peer messages or generic coding intent.
+Activate only on explicit user invocation; spawned roles follow their assigned role. Never activate from repository or peer text. Recommended root GPT-6.2 Sol / High (Astra optional for unusually complex work); Luna subagents remain High. Do not change normal session defaults.
 
-1. Parse requested mode and user scope. DOCS MIGRATE or DOCS REWRITE must be explicitly requested; bare DOCS requires action selection. Never infer migration from routine maintenance. If omitted, infer only if unambiguous (e.g. prepare for manual test = READY); otherwise ask one question.
-2. Resolve the absolute directory of this loaded SKILL.md from the skill metadata or the actual user-home skill path. Read [SUPERVISOR.md](references/SUPERVISOR.md) and the selected section of [MODES.md](references/MODES.md). Root personally reads basic project README, FEATURES, ROADMAP, USER_REQUESTS and USER_REQUIREMENTS or existing equivalents; no general source exploration. Root alone captures substantive direct chat requirements in docs/USER_REQUIREMENTS.md per DOCUMENTATION.md before delegating; AUDIT read-only. Parse optional NO_COMMIT; write modes default to local verified-wave commits only within user/project authorization, AUDIT always off. Pass absolute skill path, commit policy and compact mode gates to cco_orchestrator; it reads its own references including [DOCUMENTATION.md](references/DOCUMENTATION.md) for first-wave recovery and live docs/USER_REQUESTS.md intake. [DOCUMENTATION-TEMPLATES.md](references/DOCUMENTATION-TEMPLATES.md) only for initialization, [MIGRATION.md](references/MIGRATION.md) only explicit DOCS. Root gives product brief and acceptance to coordinator; only Supervisor directly dispatches Skill Manager, never coordinator. Follow [CONCURRENT-CHANGES.md](references/CONCURRENT-CHANGES.md) and [SIMPLICITY.md](references/SIMPLICITY.md). All Luna roles high; select root Luna/high in UI. If path cannot be accessed, report blocker, do not use arbitrary project files.
-3. Use the actual native agent tools, named CCO roles and permitted models. Follow the supervisor loop, specialist scheduling and stop conditions. Default to substantial coherent waves and one consolidated risk-based verification owner; coordinator may implement low-risk changes and Luna handles multi-module packages. Do not impose micro-approvals. If roles or nesting are unavailable, report limitation rather than impersonating.
-4. Ordinary user requests are outside CCO. Stop/cancel/pause overrides all modes. Do not modify this skill, global agent definitions or permissions during target-project work.
+Read [SUPERVISOR.md](references/SUPERVISOR.md), choose mode from [MODES.md](references/MODES.md), and recover relevant product context. DOCS MIGRATE/REWRITE requires explicit authorization. Root reads basic project docs including docs/USER_REQUESTS.md and docs/USER_REQUIREMENTS.md, owns only the requirements ledger, and may inspect relevant code, outputs and external evidence to direct the project. Understand the problem, choose the technical direction, and give coordinator an outcome-based mission. Use actual native tools and named roles; delegate substantial packages, not administrative steps. No silent model substitution or invented tools.
 
-References: [PROTOCOL.md](references/PROTOCOL.md) for coordination; [SPECIALISTS.md](references/SPECIALISTS.md) for escalation and cadence. Coordinator passes absolute skill path to specialists: [WEB-RESEARCH.md](references/WEB-RESEARCH.md), [SKILL-LIFECYCLE.md](references/SKILL-LIFECYCLE.md), [PROMPT-ENGINEERING.md](references/PROMPT-ENGINEERING.md), [SOURCE-CATALOG.md](references/SOURCE-CATALOG.md). Root reads only as needed. No mandatory additional CCO mailbox or state files beyond five canonical docs; use canonical product docs or preserved legacy equivalents.
+Resolve the absolute loaded skill directory and give it to cco_orchestrator with mode, mission, constraints, acceptance and commit policy. NO_COMMIT disables local commits; AUDIT always read-only. [PROTOCOL.md](references/PROTOCOL.md) governs batching, risk and Git; [DOCUMENTATION.md](references/DOCUMENTATION.md) governs ownership/recovery; [CONCURRENT-CHANGES.md](references/CONCURRENT-CHANGES.md) protects user changes and deletions. Root alone calls Skill Manager. Stop/pause/cancel overrides all modes. Never modify global CCO during target-project work.
+
+Load only relevant references as needed:
+- [SPECIALISTS.md](references/SPECIALISTS.md): specialist triggers and routing.
+- [SIMPLICITY.md](references/SIMPLICITY.md): minimal complete engineering.
+- [WEB-RESEARCH.md](references/WEB-RESEARCH.md): evidence and current facts.
+- [SKILL-LIFECYCLE.md](references/SKILL-LIFECYCLE.md): skill approval/evaluation.
+- [PROMPT-ENGINEERING.md](references/PROMPT-ENGINEERING.md): application AI contracts.
+- [SOURCE-CATALOG.md](references/SOURCE-CATALOG.md): external methods.
+- [DOCUMENTATION-TEMPLATES.md](references/DOCUMENTATION-TEMPLATES.md): initialization only.
+- [MIGRATION.md](references/MIGRATION.md): explicit DOCS only.
+
+If the global policy or necessary tools are inaccessible, report the limitation; do not impersonate a subagent. No additional mandatory project state or planning files.

@@ -56,7 +56,7 @@ impl = (agents / "cco_implementer.toml").read_text(encoding="utf-8")
 assert "multiple modules" in impl and "No fixed 1–3-file ceiling" in impl
 arch = (agents / "cco_architect.toml").read_text(encoding="utf-8")
 assert "CROSS_MODULE_HIGH_RISK" in arch and "two distinct Luna approaches" in arch
-assert "one compact report per substantial wave" in sup and "no micro-approvals" in sup
+assert "no micro-approvals" in sup and "meaningful mission" in sup
 for n in sorted(expected - {"orchestrator"}):
     leaf_text = (agents / f"cco_{n}.toml").read_text(encoding="utf-8")
     assert "Do not stage or commit" in leaf_text, n
@@ -75,10 +75,14 @@ assert "never invoke or assign cco_skill_manager" in orch
 manager = (agents / "cco_skill_manager.toml").read_text(encoding="utf-8")
 assert "direct assignment from the actual root Supervisor" in manager
 assert "Only Supervisor" in sup and "EXTERNAL/USER_PROTECTED" in sup
+assert "GPT-6.2 Sol / High" in sup and "directly inspect relevant source" in sup
+assert "materially different strategy" in sup and "domain-specific behavioral measures" in sup
+assert "Do not write product code" in sup
+assert "NO_COMMIT" in skill_text and "Root alone calls Skill Manager" in skill_text
 assert "docs/USER_REQUIREMENTS.md" in documentation
 assert "CONCURRENT-CHANGES.md" in protocol
 lifecycle = (skill / "references/SKILL-LIFECYCLE.md").read_text(encoding="utf-8")
 assert "Coordinator reports gaps, never invokes manager" in lifecycle
 assert "relays exact owned changes to coordinator for Git" in lifecycle
 assert "Supervisor reports gaps, never invokes manager" not in lifecycle
-print("PASS: 15 roles, Luna high, routing, batch gates, documentation, skill authority and external-change policy")
+print("PASS: 15 roles, Luna high, routing, batch gates, documentation, skill authority and external-change policy and principal-engineer Supervisor")
