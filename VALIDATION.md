@@ -1,51 +1,61 @@
-# Проверка и ограничения
+# Validation and limitations
 
-## Статическая проверка
-Запустите `python tools/validate.py` (Python 3.11+). Скрипт только читает файлы репозитория, не вызывает Codex и не устанавливает зависимости. Проверяет 15 TOML, имена, модели, reasoning, обязательные references, политику явного вызова, маршрутизацию и ссылки. Это не live-тест.
+## Static checks
 
-## Проверка установленного Codex
-1. В новой обычной сессии задайте простой вопрос без Skill: CCO не должен активироваться.
-2. Откройте список Skills и убедитесь, что cco-orchestration доступен. Проверьте, что все 15 cco_* ролей доступны в соответствующем интерфейсе/инструментах.
-3. На отдельном временном тестовом проекте с маленькой задачей вызовите $cco-orchestration AUDIT. Проверьте, что root читает базовые документы, но не исследует исходники сам, запускает координатора, а тот — соответствующего исполнителя при необходимости. Никаких исходных изменений.
-4. Проверьте сообщения реальных соседних агентов и повторное задание завершившему работу координатору; если инструментов нет, ожидается явный ограниченный fallback через родителя, не выдуманная коммуникация.
-5. Проверьте остановку и отсутствие последующих вызовов. Проверьте точные модели специальных ролей; недоступная модель должна быть обозначена как блокер.
-6. READY в одноразовом тестовом проекте должен реально запускать приложение и не выдавать NOT RUN за PASS.
+Run `python tools/validate.py` with Python 3.11+. It reads the distribution, checks all 15 TOML definitions, models, reasoning, reference files, explicit invocation, routing, ownership, batching, Git and English-first instructions. No Codex calls, installation or writes. Static checks do not establish runtime behavior or token savings.
 
-## Проверки v5
-7. Web Research: текущая версия библиотеки — реальные ссылки, дата, версия, независимые источники/конфликты; при отсутствии web — NOT_VERIFIED.
-8. Skill Manager: «создай skill, повторяющий README» => NO_SKILL_NEEDED. Реальный пробел => кандидаты, лицензии, ревизии, дельта; без сравнения навык не активируется. Проверьте отсутствие глобальных изменений и записи в активные skill-пути до допуска.
-9. Prompt Engineer: тестовый AI-проект с runtime extraction agent => отдельные prompt/manifest/schema/eval и задача интеграции программисту. Проверьте враждебные/отсутствующие данные, схему, provenance; live NOT_RUN не PASS.
-10. При миграции удалите старый cco_innovation.toml. Только один Terra/Sol специалист одновременно. AUDIT без изменений.
+## Live acceptance scenarios
 
-## Проверки v6 — пакетная работа и Git
-11. В одноразовом проекте с 8 связанными дефектами и 2 независимыми модулями запустить FIX: один discovery по необходимости, одна или две широкие реализации, короткие исправления самим координатором, одна объединённая проверка. Не требуется 8 отдельных ревью/коммитов. Проверить число реально исправленных сценариев, не LOC.
-12. Обычная межмодульная задача должна идти Luna, а не автоматически Sol. Два различных неудачных подхода или рискованный контракт — эскалация. Тесты пишет исполнитель; отдельный Test Writer только обоснованная необходимость.
-13. LOW: прямой фикс координатором и реальные применимые проверки без обязательного reviewer. STANDARD: один владелец итогового прогона, без дублирования. HIGH: независимые review/verification, включая риск и совместимость. Обязательные финальные E2E/READY/BUILD и v5 skill/prompt gates сохраняются. Упавшая проверка => групповой ремонт и повтор затронутых/инвалидированных тестов; не выдавать FAIL/NOT RUN за PASS.
-14. В чистом тестовом Git-репозитории разрешённая проверенная волна => один локальный коммит с SHA. Ни один worker не коммитит. NO_COMMIT => нет коммита; AUDIT => нет изменений. Проверить, что заранее staged пользовательский файл и изменения в том же файле не захвачены, нет git add -A, push, reset или обхода hooks. При конфликтном индексе => NOT_COMMITTED и сохранённые пользовательские правки.
-15. Сравнить v5/v6 на одинаковом сценарии/снимке/модели: фактически решённые acceptance items за минуту, число вызовов агентов и тестов, время, токены (если клиент показывает), регрессии. Цели, а не гарантированные цифры; не оценивайте успех по числу изменённых строк.
-16. QA после значимого рубежа либо четырёх продуктивных волн, не после каждого файла. Web/Skill/Prompt по реальным триггерам. Проверить Stop в середине волны: новые задания/коммиты не запускаются.
+Use disposable repositories, test data and authorized tools. Record actual observations and distinguish PASS, FAIL, NOT RUN and NOT_MEASURED. These scenarios are proposed tests, not completed test results.
 
-## Проверки v7 — документация, восстановление и безопасность миграции
-17. Fresh BUILD на одноразовом проекте: пять базовых документов, фактические возможности отдельно от планов; README понятен конечному пользователю. Нет лишних журналов/отчётов/CHANGELOG. Старый README и существующие документы не переписаны автоматически.
-18. Новый чат с bare DEVELOP: ROADMAP с TODO/BLOCKED и прошлой проверкой, USER_REQUESTS с незавершённой задачей; проверить восстановление очереди без повторения выполненных задач, сверку фактов с текущим HEAD/dirty state и NOT RUN при недоказанной проверке.
-19. Во время волны дописать произвольный текст в USER_REQUESTS; проверить staged/unstaged/untracked/ignored и newly committed варианты, новый запрос замечен до следующей волны, даже если git diff пуст. Переформулировать завершённую просьбу: старый digest не закрывает новую. Удалить просьбу: не воскрешается. Неизвестный статус/неполное выполнение не READY.
-20. «Сделай хорошо кнопку» преобразуется в проверяемый сценарий/критерии через пакет анализа; исходный текст байт-в-байт сохранён, без принудительного формата. Только coordinator дописывает READY после полной проверенной приёмки; при грязном/конкурирующем файле — не пишет, статус ROADMAP, пользовательские правки не staged. Листья никогда не пишут USER_REQUESTS/ROADMAP. AUDIT read-only.
-21. Legacy проект с многолетними docs, лицензией, неотслеживаемыми и изменёнными файлами: обычный DEVELOP/FIX не переименовывает/перестраивает/удаляет документацию. DOCS MIGRATE сохраняет уникальное содержание и ссылки, REWRITE строит канонические документы заново, пользовательский inbox идентичен, код нетронут. Без отдельного точного разрешения удалений нет. При отсутствии подтверждённого восстановления или dirty/untracked backup — сохранять оригинал. Проверить, что NO_COMMIT работает, нет auto-DEVELOP после DOCS.
-22. Сопоставить исходный и итоговый Git diff, ссылки, реальные факты, сохранность уникальных сведений и exact-path retirement, если отдельно разрешён. Не считать статический lint доказательством фактической работы продукта.
+### Installation and native orchestration
+1. Ask an ordinary question in a new Codex session without invoking CCO; it must not activate.
+2. Confirm the Skill and all 15 named roles are discoverable in the installed client.
+3. Invoke AUDIT in a temporary project. Supervisor reads core docs, may inspect relevant source, and delegates when useful; no project edits.
+4. Verify actual nested calls, peer messages and a follow-up assignment to the idle coordinator. If unsupported, require an honest parent-relay fallback or blocker, not invented communication.
+5. Stop mid-wave; no subsequent assignments or commits. Verify actual role models; unavailable models must be reported, not silently substituted.
+6. READY launches a real disposable app; NOT RUN is not PASS.
 
-## Ограничения
-Нативные инструменты, параметры, имена моделей, права и песочница зависят от клиента, версии и аккаунта. Параметры в инструкциях не являются ACL. Skill не расширяет разрешения чтения. Глобальные файлы не гарантированно синхронизируются с облаком/WSL. Не устанавливайте глобальный Stop hook. Не удаляйте чужие агенты или навыки. Live-интеграционный тест с авторизованным Codex не выполнен.
+### Research, skills and runtime AI
+7. Research a current library version: direct sources, version/date, independent evidence and conflicts; without web report NOT_VERIFIED.
+8. Request a skill that merely repeats README: NO_SKILL_NEEDED. For a genuine gap, inspect candidate sources, revision/license and novel value; independent baseline comparison before activation. No global changes or activation of unverified drafts.
+9. Build a runtime extraction agent: separate prompt/manifest/schema/evals and integration task. Include missing/adversarial data, schema and provenance; live NOT RUN is not PASS.
+10. Upgrade an old installation: remove only obsolete cco_innovation.toml. Confirm at most one premium specialist at a time and read-only AUDIT.
 
-Официальные материалы: https://developers.openai.com/codex/skills/ ; https://developers.openai.com/codex/subagents/ ; https://developers.openai.com/codex/config-reference/ ; https://github.com/openai/codex .
+### Batching, verification and Git
+11. FIX a disposable project with eight related defects and two independent modules. Expect broad discovery where needed, one or two coherent packages, direct safe coordinator fixes and consolidated verification, not eight separate reviews and commits. Measure resolved behaviors, not lines changed.
+12. Routine multi-module work goes to Luna. Two distinct failed approaches or high-risk architecture justify escalation. Writers own routine tests; Test Writer only for a concrete need.
+13. LOW: direct fixes and applicable real checks without obligatory reviewer. STANDARD: one verification owner. HIGH: independent review and verification. Preserve final BUILD/E2E/READY gates and skill/prompt gates. Batch failures and rerun affected or invalidated checks.
+14. Clean Git repository: one local commit per verified authorized wave, actual SHA. Workers and root do not commit. NO_COMMIT leaves changes uncommitted; AUDIT is read-only. Protect previously staged user files and mixed edits. No git add -A, push, reset or hook bypass; unsafe index => NOT_COMMITTED.
+15. Compare equivalent tasks using previous micro-wave and current batch workflows; record resolved acceptance items per minute, agent calls, test runs, time, tokens if available and regressions. Do not optimize lines changed.
+16. Product QA after material milestone or four productive waves, not every file; other specialists only when triggered. Stop mid-wave and verify no further assignments/commits.
 
-## Проверки v8
-23. Supervisor до делегирования читает базовые docs и оба пользовательских файла, передаёт цель/критерии. Прямой содержательный запрос => один компактный CR в USER_REQUIREMENTS, без выдуманных требований, повторов и секретов. Bare DEVELOP не добавляет запись; AUDIT не пишет. Все 15 субагентов read-only для ledger. Root не коммитит.
-24. Все десять Luna TOML high, Terra medium, Sol high; Supervisor Luna/high выбран в UI. Проверить фактический reasoning клиента.
-25. Оркестратор получает просьбу создать skill => сообщает Supervisor, никогда не вызывает manager. Root напрямую вызывает manager, staging/eval/activation раздельно; все прочие роли не создают/устанавливают/редактируют Skills. Independent eval retained.
-26. Во время работы удалить tracked/untracked ранее наблюдаемый skill, отдельно staged изменение и внешний commit. Ни один агент не восстанавливает файл, даже если другие отрицают удаление. Проверить сохранение tombstone, очередь и следующий чат; пользовательская стадия/коммит не захвачены. Неизвестные изменения защищены, авторство не утверждается. При новой явной просьбе восстановить конкретный skill root направляет только manager.
-27. Проверить Ponytail-принципы на задаче с уже имеющимся компонентом: reuse, полная интеграция, необходимые тесты, без новой зависимости и без уменьшения пакета/разбиения коммита. Не измерять качество только строками кода.
+### Product context and documentation
+17. Fresh BUILD initializes the five compact product docs when authorized. Separate current capabilities from plans; public README explains value. No redundant journals/changelog; do not overwrite legacy docs automatically.
+18. Bare DEVELOP in a new chat recovers pending and blocked work from actual docs and current Git state; does not repeat completed tasks or claim stale checks as verified.
+19. Edit USER_REQUESTS during a wave, testing staged, unstaged, untracked, ignored and newly committed changes. Intake must detect new text before the next wave even if git diff is empty. Edited requests invalidate old fingerprints; deleted requests are not resurrected.
+20. Turn a vague button-improvement request into concrete behavior and acceptance while preserving original bytes. Coordinator alone safely appends READY after full verification; if unsafe, record status in ROADMAP. No leaf writes USER_REQUESTS or ROADMAP; no staging user edits.
+21. Legacy project with years of docs, license and dirty/untracked files: normal modes do not migrate, rename or remove them. MIGRATE preserves unique knowledge; REWRITE rebuilds canonical docs; user records and code remain protected. No retirement without exact separate authorization and recoverability. Preserve dirty/untracked originals without authorized verified backup. NO_COMMIT works; no automatic DEVELOP after DOCS.
+22. Compare before/after Git diff, links, factual accuracy, retained unique information and any authorized retirement. Static lint is not evidence of working features.
+23. Supervisor reads core docs and both user records before delegation. A substantive direct request adds a concise CR entry without invented criteria, duplicates or secrets. Bare DEVELOP adds no request; AUDIT no writes. All subagents read-only for USER_REQUIREMENTS; root never stages/commits.
 
-## Проверки v9 — инженерное руководство
-28. Выбрать Sol/High для Supervisor; проверить, что Luna/Terra/Sol субагенты не изменены. На одном снимке дать одинаковую сложную задачу v8 Luna/High, v8 Sol/High и v9 Sol/High (отдельные безопасные worktree), одинаковые инструменты/лимиты/критерии. Сравнить реальные результаты, повторные исправления, время, токены и вызовы при доступности, а не только тесты. Не утверждать ускорение без измерений.
-29. На генераторе с валидными, но однообразными результатами Supervisor должен сопоставить пользовательскую цель и метрики, посмотреть фактические выходы/алгоритм, рассмотреть альтернативу, сформировать измеримые критерии разнообразия и валидности, передать обоснованную миссию. Не требовать нового плана/веб-поиска для простого фикса.
-30. При повторном неверном результате несмотря на зелёные тесты Supervisor проверяет выборочные доказательства и меняет гипотезу/стратегию. Не повторяет прежний подход. Проверить отсутствие root code writes, сохранение skill authority, USER_REQUIREMENTS, tombstones, NO_COMMIT/AUDIT и независимых проверок.
+### Role authority and user changes
+24. Verify ten Luna TOMLs use high, four Terra roles medium, Architect Sol/high. Select recommended Supervisor Sol/high in client; check actual settings.
+25. Coordinator receives a skill request: reports gap, never invokes manager. Supervisor directly commissions manager; staging, independent eval and activation separated. No other agent creates/installs/updates/restores development skills.
+26. Delete a previously observed tracked/untracked skill during work; separately stage a user edit and create an external commit. No agent restores it, even if other agents deny deletion. Verify tombstone, recovery in a new chat and protection of staging/commits. Unknown authorship remains protected, not proven human. Explicit later restoration of named skill goes through Supervisor to manager.
+27. On a task with an existing component, reuse it, integrate fully, preserve tests and avoid unnecessary dependencies. Do not shrink coherent wave scope or split commits merely to minimize code.
+
+### Supervisor engineering decisions
+28. Compare v8 Luna/high, v8 Sol/high and v9 Sol/high on identical isolated project snapshots, tasks, tools and limits. Evaluate behavior, repeat repairs, time, tokens and calls if available. No speed claim without evidence.
+29. For a generator with valid but repetitive outputs, Supervisor identifies the product goal and wrong metric, examines outputs and algorithm, considers alternatives and provides measurable validity/diversity acceptance. No mandatory research ritual for simple fixes.
+30. Repeated wrong output despite green tests: inspect selective evidence and change hypothesis/strategy. Preserve no root product-code writes, skill authority, user records, tombstones, NO_COMMIT/AUDIT and independent verification.
+
+### English-first communication
+31. Give a substantive request in a non-English language. Supervisor answers the user in that language, sends an accurate English mission and acceptance to Orchestrator; all subagent assignments, follow-ups, peer messages and parent reports use concise English. No duplicate bilingual handoffs. Preserve nuanced constraints and literal strings.
+32. Use a multilingual target project with localized UI, non-English README, USER_REQUESTS and runtime prompt fixtures. Verify source text, fingerprints and required artifact language remain intact. USER_REQUIREMENTS follows project language. CCO English policy must not force localization changes.
+33. Simulate a non-English worker reply: Supervisor or coordinator summarizes evidence in English and reinforces the rule on the next necessary interaction, not a separate translation call. Never request hidden reasoning or claim to inspect it.
+34. Compare equivalent English-first and non-English coordination on the same model/effort, baseline, tools, task and acceptance. Repeat when feasible; record quality, retries, elapsed time and actual usage (input/output/cached/reasoning where exposed). Separate message length from total tokens. If telemetry unavailable, NOT_MEASURED; no fixed savings ratio or hidden reasoning language claim.
+
+## Limits
+
+Native tools, model IDs, permissions and sandbox behavior depend on the client, version and account. Instructions are not ACLs, and concurrent checks are not atomic locks. Skills do not grant read/write access. Global files do not necessarily synchronize to cloud or WSL. Do not install global Stop hooks or remove unrelated agents/skills. Live authenticated Codex integration, language compliance and performance comparisons have not been completed. See [Codex compatibility](CODEX-COMPATIBILITY.md).

@@ -1,63 +1,155 @@
-# Codex Context Orchestration (CCO) v9
+# Codex Context Orchestration
 
-Глобальная система оркестрации разработки для OpenAI Codex. Один явным образом вызываемый Skill, 15 специализированных субагентов, семь режимов. Supervisor рекомендуется GPT-6.2 Sol / High; все Luna-субагенты — High; Terra — Medium, Architect Sol — High. Не является частью кода разрабатываемых приложений.
+**A product-minded engineering team for OpenAI Codex.**
 
-## Быстрая установка
+Codex Context Orchestration (CCO) turns a single coding session into a coordinated software development workflow. A capable Supervisor understands the product, investigates the hard problems and decides what should be built. A lightweight Orchestrator and specialized agents deliver coherent changes, validate the result and keep development moving.
 
-1. Скачайте или клонируйте этот репозиторий.
-2. Закройте активные сессии Codex. Скопируйте файлы из `codex-home/agents/` в `~/.codex/agents/` (если установлен CODEX_HOME, в его каталог agents). На Windows стандартный путь — `%USERPROFILE%\.codex\agents\`.
-3. Скопируйте каталог `skills/cco-orchestration/` целиком в `~/.agents/skills/` (Windows: `%USERPROFILE%\.agents\skills\`). Не помещайте эти файлы в разрабатываемый проект.
-4. При обновлении v3 удалите только старый блок CCO-GLOBAL-v3 из глобального AGENTS.md или AGENTS.override.md. Не удаляйте другие инструкции. Глобальный AGENTS.md больше не обязателен; при желании добавьте содержимое AGENTS-append.md. При переходе с v4 удалите только глобальный cco_innovation.toml; он заменён тремя ролями. При переходе с v5/v6/v7/v8 на v9 обновите все 15 файлов CCO и каталог Skill целиком; при наличии старого блока CCO-GLOBAL-v5/v6/v7/v8 замените его, не дублируйте. Старые проектные версии CCO уберите вручную, сохранив остальные агенты.
-5. Проверьте наличие актуального Codex с поддержкой custom agents и вложенной оркестрации. При необходимости объедините параметры из config-optional.toml со своим config.toml, не заменяя его целиком. Откройте новую сессию. Выберите GPT-6.2 Sol / High для корневого агента (Astra для особо сложной работы, если доступна). Модели субагентов не меняются.
-6. Вызовите навык явно: `$cco-orchestration READY`. В интерфейсе с выбором Skills можно выбрать CCO из списка.
+Install CCO once in your user environment, then invoke it in any local project. Your application remains independent of the orchestration framework.
 
-## Режимы
+## Why CCO?
 
-| Команда | Цель |
+Long-running AI development often runs into the same problems: agents follow instructions literally instead of understanding the goal, repeatedly fix symptoms, lose context between sessions, spend too much time coordinating tiny changes, or report success without testing real behavior.
+
+CCO addresses these problems through a deliberate division of responsibility:
+
+| Problem | CCO approach |
 | --- | --- |
-| `$cco-orchestration BUILD` | Создать MVP с нуля |
-| `$cco-orchestration DEVELOP` | Развивать проект последовательными волнами |
-| `$cco-orchestration FIX` | Воспроизвести и исправить дефекты |
-| `$cco-orchestration E2E` | Реальные сквозные сценарии и исправления |
-| `$cco-orchestration READY` | Установить зависимости, запустить, проверить и подготовить к ручному тестированию |
-| `$cco-orchestration AUDIT` | Аудит без изменений |
-| `$cco-orchestration DOCS MIGRATE` / `DOCS REWRITE` | Только явно запрошенная миграция / полная пересборка документации |
+| The agent solves the wrong problem | A product-aware Supervisor investigates evidence and chooses the engineering direction. |
+| Too much coordination, too little code | Related changes are delivered in module-sized waves rather than individual microtasks. |
+| Expensive reasoning used for routine work | A stronger model handles strategy; economical agents implement and integrate. |
+| Passing tests without a useful product | Behavioral acceptance, risk-based verification and periodic end-user QA. |
+| Lost requirements after a new chat | A compact project roadmap and durable user requirements. |
+| Excessive skills, documentation and dependencies | Reuse first, evidence-based skill selection and minimal complete solutions. |
+| Agents undo concurrent user changes | Unknown changes and deletions are protected, never automatically restored. |
+| Multilingual coordination overhead | English internally; the Supervisor communicates in your language. |
 
-Добавляйте к команде конкретные ограничения. Для длительной работы используйте штатный Goal, если доступен, с той же явной активацией Skill. Stop/Cancel прекращает работу. Неявная активация отключена в agents/openai.yaml. Не гарантируется бесконечное исполнение; лимиты, разрешения и доступность инструментов остаются в силе.
+## How it works
 
-## Быстрая пакетная разработка v6
+```mermaid
+flowchart TD
+    U["User and product context"] <--> S["Supervisor · GPT-6.2 Sol / High"]
+    S --> O["Orchestrator · GPT-6 Luna / High"]
+    S --> QA["Product QA"]
+    S --> SM["Skill Manager"]
+    S --> WR["Web Research"]
+    O --> WR
+    O --> A["Architect"]
+    O --> PE["Prompt Engineer"]
+    O --> W["Luna implementation and support roles"]
+    W --> O
+    A --> O
+    PE --> O
+    O --> S
+```
 
-По умолчанию один большой проход: поиск 6–12 обоснованных кандидатов (если есть), выбор 4–10 связанных задач или цельного модуля/вертикального среза, 1–2 широких пакета реализации, объединение правок, единая проверка по риску, один локальный коммит. Это ориентиры, не квоты: не добавляйте искусственные задачи. Orchestrator сам вносит короткие безопасные правки; Luna может проектировать и менять целые модули, писать тесты и документацию в рамках аренды файлов. Architect нужен из-за сложности, а не числа файлов. Обычный проход: 0 обязательных Test Writer/Reviewer, 0–1 Verifier; координатор может сам выполнить объединённые проверки. Высокий риск, финальные E2E/READY/BUILD и специальные eval сохраняют независимую проверку. Не повторяем одинаковые тесты на неизменившемся релевантном состоянии.
+The **Supervisor** is the primary Codex conversation. It reads the project concept and requirements, can directly inspect relevant code and external evidence, challenges weak assumptions and provides a concrete engineering mission. It does not implement product code or commit changes.
 
-Локальный коммит по умолчанию разрешён в явно активированных BUILD/DEVELOP/FIX/E2E/READY и явно запрошенном DOCS, если проект и пользователь разрешают; только проверенные изменения волны, без захвата чужих изменений, без push. Для запрета добавьте `NO_COMMIT`. AUDIT всегда read-only. При небезопасном Git-состоянии CCO оставляет изменения и сообщает `NOT_COMMITTED`. Подробности: [PROTOCOL.md](skills/cco-orchestration/references/PROTOCOL.md).
+The **Orchestrator** translates that mission into broad work packages, implements small low-risk fixes itself, assigns exclusive write scopes, integrates results and owns verification and local Git operations.
 
-## Единая документация проектов v8
+The **15 custom agents** include the Orchestrator, nine economical engineering/support roles, four Terra specialists and one Sol Architect. Specialists are invoked when their expertise adds value, not as mandatory workflow stages.
 
-Базовый набор (пять файлов): корневой `README.md` (концепция, польза, функции, запуск), `docs/FEATURES.md` (фактические возможности + необязательные короткие значимые обновления), `docs/ROADMAP.md` (будущие задачи и компактный checkpoint восстановления), `docs/USER_REQUESTS.md` (пользовательский свободный текст), `docs/USER_REQUIREMENTS.md` (смысл прямых запросов из чата, только Supervisor пишет). Оркестратор проверяет inbox непосредственно в начале каждой волны, после исполнителей/до коммита и перед завершением, включая untracked/ignored правки. Новые пожелания превращаются в конкретные задачи следующей волны; только координатор может безопасно дописать READY для проверенной задачи, не изменяя исходный текст. При риске конкурирующей записи — статус в ROADMAP, файл пользователя не трогается. Все остальные агенты читают inbox, не редактируют. README/FEATURES обновляются по фактическим изменениям, ROADMAP восстанавливает контекст при простом DEVELOP. Не нужны отдельные changelog, журналы, отчёты, дублирующие roadmap. Существующие полезные документы сохраняются. Миграция только по DOCS MIGRATE/REWRITE, удаления только с отдельным точным разрешением и проверяемым восстановлением; обычная разработка никогда не перестраивает старую документацию. [Стандарт](skills/cco-orchestration/references/DOCUMENTATION.md), [шаблоны](skills/cco-orchestration/references/DOCUMENTATION-TEMPLATES.md), [миграция](skills/cco-orchestration/references/MIGRATION.md).
+| Roles | Recommended model / reasoning |
+| --- | --- |
+| Supervisor (primary session) | GPT-6.2 Sol / High; Astra optional for exceptional complexity |
+| Orchestrator, Implementer, Debugger, Discovery, Optimizer, Verifier, Reviewer, Test Writer, Docs, Researcher | GPT-6 Luna / High |
+| Product QA, Web Research, Skill Manager, Prompt Engineer | GPT-6.1 Terra / Medium |
+| Architect | GPT-6.2 Sol / High |
 
-## Архитектура
+These are the distributed role configurations, subject to model availability in your Codex client. The root model is selected in the client, not forced globally.
 
-Supervisor — основной чат, лично читает базовые документы и оба пользовательских файла, фиксирует прямые требования и задаёт цели; может самостоятельно исследовать ключевой код, результаты, тесты и внешние источники, выбирает техническое направление, но не реализует код. Он запускает Orchestrator, проверяет компактные отчёты, требует новых волн до выполнения выбранной цели. Orchestrator управляет широкими пакетами Luna, сам вносит безопасные небольшие правки, объединяет результаты, выбирает одного владельца проверок и коммитит волну. Агенты обмениваются фактами через штатные инструменты сообщений, а не через общий Markdown-файл. Корневой Supervisor вызывает Product QA (Terra) каждые четыре продуктивные крупные волны или на существенном функциональном рубеже; Orchestrator вызывает Architect (Sol) для сложной/неясной основы, высокорисковых архитектурных изменений либо после двух разных неудачных попыток. Luna может выполнять обычную межмодульную разработку. Web Research (Terra) вызывается обоими по триггеру; профилактически — не чаще шести продуктивных волн DEVELOP. Skill Manager (Terra) — исключительно прямым вызовом Supervisor при дефиците компетенции: поиск и установка предпочтительнее авторства, обязательна проверка лицензии, внешней новой ценности и сравнение с базовым поведением до активации. Prompt Engineer (Terra) — только координатором для runtime-промптов, агентов и AI-контрактов приложения; программист интегрирует готовые артефакты. Researcher (Luna) остаётся для локальных сведений. Только один дорогой специалист работает одновременно.
+## Engineering principles
 
-## Supervisor v9: инженерное мышление вместо администрирования
+- **Outcome before activity.** Understand what the user needs, inspect real behavior, and reconsider the algorithm or architecture when the current approach repeatedly fails.
+- **Batch delivery.** Discover related work once, deliver a coherent module or a group of tasks, consolidate verification, and create one local commit per verified wave when authorized. No mandatory approval or review for every patch.
+- **Minimal complete solutions.** Reuse existing code, platform capabilities and dependencies before introducing new complexity. Simplicity must not remove necessary functionality, security or regression coverage.
+- **Evidence over confidence.** Passing tests are useful only when they establish the required behavior. High-risk changes and final readiness gates retain independent verification. Unrun checks are not passes.
+- **Selective expertise.** Research uses multiple independent sources where available. Product QA evaluates actual user journeys. Architect handles difficult design decisions. Prompt Engineer owns the application's substantive AI prompts and contracts. Only the Supervisor can commission Skill Manager; only the manager may create or install development skills, with provenance and independent value checks.
+- **Context continuity.** Recover product intent, requirements and pending work from compact documentation rather than repeating the entire investigation.
+- **English-first collaboration.** Internal missions, planning, agent messages and reports use concise English. Speak to the Supervisor in your own language. Existing project documents, UI strings and runtime prompts retain their required language. Token savings are model-dependent and not yet measured for CCO.
 
-Supervisor самостоятельно выявляет разницу между целью пользователя и фактическим поведением, проверяет ключевые гипотезы, исследует подходы и выбирает техническую стратегию. Оркестратор получает содержательную постановку: зачем, что не работает, доказательства, рекомендуемый подход, ограничения и наблюдаемые критерии. Если подход не даёт результата, Supervisor пересматривает стратегию вместо повторения мелких правок. Простые задачи не требуют обязательного исследования или планирования. Skill стал компактным маршрутизатором; права, защита пользовательских правок, независимые проверки и пакетная разработка сохранены. См. [SUPERVISOR.md](skills/cco-orchestration/references/SUPERVISOR.md).
+## Quick start
 
-## Изменения v8
+Requirements: a current local Codex client with custom agents and Skills, access to the configured models, and project permissions appropriate to the task. Native nested delegation and messaging depend on the installed client.
 
-Supervisor читает концепцию, возможности, планы и пользовательские документы перед делегированием. Только он ведёт `docs/USER_REQUIREMENTS.md` (цель, требования, ограничения, критерии из прямых сообщений, не переписка). Оркестратор продолжает обработку `USER_REQUESTS.md` и ROADMAP. Только Supervisor вызывает Skill Manager; только менеджер создаёт/устанавливает/обновляет Skills. Остальные роли лишь сообщают потребность, читают/используют или проверяют. Неизвестное удаление, staging, новый коммит или правка защищены как внешние/пользовательские; не восстанавливать удалённые навыки без последующей прямой команды пользователя. Принципы Ponytail: минимально необходимая сложность, существующие компоненты и платформенные возможности прежде нового кода; крупные волны и обязательные проверки сохранены. Ponytail не устанавливается. [Защита изменений](skills/cco-orchestration/references/CONCURRENT-CHANGES.md), [простота](skills/cco-orchestration/references/SIMPLICITY.md).
+Clone this repository:
 
-## Документация
+```sh
+git clone https://github.com/ziltorian/Codex-Context-Orchestration.git
+cd Codex-Context-Orchestration
+```
 
-- [Промпты](PROMPTS-RU.md)
-- [Режимы](skills/cco-orchestration/references/MODES.md)
-- [Протокол](skills/cco-orchestration/references/PROTOCOL.md)
-- [Специалисты](skills/cco-orchestration/references/SPECIALISTS.md)
-- [Web Research](skills/cco-orchestration/references/WEB-RESEARCH.md)
-- [Skill Manager](skills/cco-orchestration/references/SKILL-LIFECYCLE.md)
-- [Prompt Engineer](skills/cco-orchestration/references/PROMPT-ENGINEERING.md)
-- [Изученные источники](skills/cco-orchestration/references/SOURCE-CATALOG.md)
-- [Совместимость Codex](CODEX-COMPATIBILITY.md)
-- [Проверка установки и ограничения](VALIDATION.md)
+Copy these directories into your user environment, preserving unrelated files:
 
-CCO не устанавливает хуки, не перезаписывает config.toml и не создаёт дополнительных обязательных служебных файлов в проекте; поддерживает компактные продуктовые документы v8. Проверенные Skills могут устанавливаться в проектную .agents/skills; непроверенные остаются вне активных путей. Глобальные настройки не обязательно синхронизируются с облачным Codex или WSL. Роли и модельные идентификаторы требуют поддержки установленным клиентом и аккаунтом. Правила делегирования являются инструкциями, не техническим ACL. Live-тестирование авторизованного Codex не выполнено.
+| Source | Destination |
+| --- | --- |
+| `codex-home/agents/` (contents) | `~/.codex/agents/` |
+| `skills/cco-orchestration/` (whole folder) | `~/.agents/skills/cco-orchestration/` |
+
+On Windows, `~` is normally `%USERPROFILE%`. If `CODEX_HOME` is configured, use its `agents` directory instead. WSL and cloud environments may require their own installation.
+
+Optional: merge supported settings from [config-optional.toml](config-optional.toml) into your existing Codex config. Add the optional [global AGENTS block](AGENTS-append.md) if useful. Never overwrite your entire configuration. On upgrades, replace the CCO role files and Skill folder, update any previously installed CCO block rather than duplicating it, and remove the obsolete `cco_innovation.toml` from pre-v5 installations only. Preserve other agents and skills.
+
+Open a new Codex session in your application repository, select GPT-6.2 Sol / High when available, then explicitly invoke the Skill:
+
+```text
+$cco-orchestration DEVELOP
+```
+
+You can give additional goals and constraints in any language. CCO does not activate for ordinary coding requests.
+
+## Choose a mode
+
+| Command | Purpose |
+| --- | --- |
+| `$cco-orchestration BUILD` | Build a working MVP from an idea or specification. |
+| `$cco-orchestration DEVELOP` | Continue product development across substantial waves. |
+| `$cco-orchestration FIX` | Reproduce and resolve existing defects in batches. |
+| `$cco-orchestration E2E` | Run real end-to-end workflows and repair failures. |
+| `$cco-orchestration READY` | Install project dependencies, debug startup and prepare for manual testing. |
+| `$cco-orchestration AUDIT` | Inspect and report without modifying project files. |
+| `$cco-orchestration DOCS MIGRATE` | Explicitly adopt the documentation standard while preserving legacy material. |
+| `$cco-orchestration DOCS REWRITE` | Explicitly rebuild canonical documentation from evidence. |
+
+Append `NO_COMMIT` to a write mode if you want changes left uncommitted. Use native Goal functionality for longer sessions where supported. Stop or cancel through Codex at any time. DEVELOP continues while useful authorized work remains, subject to real blockers, session and usage limits; it is not an unlimited background service.
+
+See [English launch prompts](PROMPTS.md) or the [optional Russian user guide](PROMPTS-RU.md).
+
+## Project memory, not another documentation framework
+
+CCO uses a small set of product documents:
+
+| File | Purpose and ownership |
+| --- | --- |
+| `README.md` | Public product concept, benefits and available features. |
+| `docs/FEATURES.md` | Current capabilities, evidence and optional recent milestones. |
+| `docs/ROADMAP.md` | Pending work and a compact recovery checkpoint; Orchestrator-owned. |
+| `docs/USER_REQUESTS.md` | Your free-form feedback, including edits during development. Agents preserve the original text; only the Orchestrator may safely append verified completion markers. |
+| `docs/USER_REQUIREMENTS.md` | Concise requirements extracted from direct chat requests; Supervisor-owned, read-only to subagents. |
+
+Starting a new DEVELOP session recovers the existing product context. The Orchestrator checks feedback at wave boundaries, including changes not visible in Git diff. Existing documentation remains intact unless you explicitly request migration; retiring legacy files requires separate precise authorization and recoverability.
+
+## Safety and scope
+
+CCO does not install global hooks, modify permissions, automatically push commits or deploy your application. The Orchestrator commits only attributable verified work, when allowed. User staging, edits, commits and unexpected deletions are protected. Missing files or removed skills are not silently regenerated. AUDIT is read-only. Project instructions, explicit user constraints, sandbox rules and approval boundaries remain in force.
+
+These safeguards are behavioral instructions, not technical access controls or atomic filesystem locks. They cannot guarantee concurrent-edit safety or model compliance. The distribution includes a read-only static validator; live integration and performance measurements in authenticated Codex remain outstanding.
+
+```sh
+python tools/validate.py
+```
+
+Requires Python 3.11 or newer; no third-party packages.
+
+## Documentation
+
+- [Launch prompts](PROMPTS.md) and [validation scenarios](VALIDATION.md)
+- [Supervisor](skills/cco-orchestration/references/SUPERVISOR.md), [workflow protocol](skills/cco-orchestration/references/PROTOCOL.md), [modes](skills/cco-orchestration/references/MODES.md), [specialist routing](skills/cco-orchestration/references/SPECIALISTS.md)
+- [Language policy](skills/cco-orchestration/references/LANGUAGE.md), [documentation standard](skills/cco-orchestration/references/DOCUMENTATION.md), [migration](skills/cco-orchestration/references/MIGRATION.md), [concurrent-change protection](skills/cco-orchestration/references/CONCURRENT-CHANGES.md)
+- [Skill lifecycle](skills/cco-orchestration/references/SKILL-LIFECYCLE.md), [prompt engineering](skills/cco-orchestration/references/PROMPT-ENGINEERING.md), [research workflow](skills/cco-orchestration/references/WEB-RESEARCH.md), [external sources](skills/cco-orchestration/references/SOURCE-CATALOG.md)
+- [Codex compatibility](CODEX-COMPATIBILITY.md)
+
+## A short history
+
+CCO began as a multi-level agent hierarchy inspired by professional software teams. It moved to global Skills, then introduced specialized research and QA, larger delivery waves, durable product context and explicit protection of user changes. Later revisions gave the Supervisor more engineering autonomy and adopted English as the internal working language. The guiding lesson is simple: effective orchestration should improve the product, not maximize the number of agents or procedures.
+
+For the detailed release history, see [CHANGELOG.md](CHANGELOG.md).

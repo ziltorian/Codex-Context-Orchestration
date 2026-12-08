@@ -1,6 +1,8 @@
-# Exceptional specialist routing v9
+# Exceptional specialist routing v10
 
 Root recommended Sol/high (Astra optional for exceptional complexity); all ordinary subagents Luna/high; QA, Web Research, Skill Manager, Prompt Engineer Terra/medium; Architect Sol/high. Subagent models unchanged, all Luna reasoning high. One premium at a time, all premium leaves, no silent substitution. Root directly calls QA, Web Research and Skill Manager; may invoke Verifier only for independent skill eval. Coordinator never invokes Skill Manager. DOCS mode skips routine premium cadence; explicit migration uses coordinator and docs specialist only as justified. Provide absolute global skill path, mode, evidence, broad coherent assignment/lease and gates. Batch related questions and work, never invoke a role merely to fill a workflow stage.
+
+All specialist assignments, research synthesis, coordination and reports use English; preserve source quotations and target-project language. Prompt Engineer must respect the runtime application's own language requirements; CCO's language does not govern runtime agents or UI strings. See LANGUAGE.md.
 
 ## Product QA — root only
 Every four distinct productive substantial waves since successful QA; significant workflow/integration milestone, first runnable slice, before NO_JUSTIFIED_WORK on unaudited snapshot; required final BUILD/READY/E2E and user-facing AUDIT, FIX only material change. Coalesce milestones in a wave, deduplicate snapshot/scope, no repeat on unchanged failure. Stable boundary, no writers, read-only sources. Fair demanding user, actual expected/observed, evidence, impact, acceptance, optional ideas. Reset cadence after reconciliation.

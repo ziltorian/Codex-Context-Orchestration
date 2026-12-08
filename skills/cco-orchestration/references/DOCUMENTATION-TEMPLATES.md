@@ -1,6 +1,6 @@
 # Compact starter templates (copy only target document content)
 
-Use the project's language; placeholders are instructions, replace with actual facts, remove irrelevant sections. No invented facts, no mandatory empty boilerplate. Existing user docs are not replaced except in explicit DOCS mode.
+Use the project's language (these English templates are examples, not a requirement to translate project files); placeholders are instructions, replace with actual facts, remove irrelevant sections. No invented facts, no mandatory empty boilerplate. Existing user docs are not replaced except in explicit DOCS mode.
 
 ## README.md (root)
 ```markdown

@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.0 — English-first orchestration
+- English internal planning, delegation, coordination and reports across Supervisor and all 15 subagents; user-facing Supervisor remains multilingual.
+- Preserve project language, user text, exact literals and runtime AI contracts; no automatic translation of target artifacts.
+- Rebuilt English README around product value, architecture, workflow, installation and safety; English canonical prompt guide and translated support docs.
+- Static language checks and live multilingual/token-use comparison scenarios; no claimed measured token savings or control of hidden reasoning.
+
+
 ## v9.0 — principal-engineer Supervisor
 - Recommended root GPT-6.2 Sol / High, optional Astra for exceptional complexity; all 15 subagent models unchanged.
 - Root may directly inspect targeted source, runtime evidence and external references, challenge assumptions, choose algorithm/architecture direction and course-correct repeated failures.

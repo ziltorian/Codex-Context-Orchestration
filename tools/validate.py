@@ -15,6 +15,7 @@ for role in sorted(expected):
     data = tomllib.loads(p.read_text(encoding="utf-8"))
     assert data["name"] == p.stem
     assert data["description"] and data["developer_instructions"]
+    assert "English is the CCO internal working language." in data["developer_instructions"], p
     model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role == "architect" else "gpt-6-luna"
     effort = "medium" if role in terra else "high"
     assert data["model"] == model and data["model_reasoning_effort"] == effort, p
@@ -28,7 +29,7 @@ assert (skill / "SKILL.md").read_text(encoding="utf-8").startswith("---\nname: c
 assert "allow_implicit_invocation: false" in (skill / "agents" / "openai.yaml").read_text(encoding="utf-8")
 refs = {"SUPERVISOR", "MODES", "PROTOCOL", "SPECIALISTS", "WEB-RESEARCH",
         "SKILL-LIFECYCLE", "PROMPT-ENGINEERING", "SOURCE-CATALOG",
-        "DOCUMENTATION", "DOCUMENTATION-TEMPLATES", "MIGRATION", "CONCURRENT-CHANGES", "SIMPLICITY"}
+        "DOCUMENTATION", "DOCUMENTATION-TEMPLATES", "MIGRATION", "CONCURRENT-CHANGES", "SIMPLICITY", "LANGUAGE"}
 for name in refs:
     assert (skill / "references" / f"{name}.md").is_file(), name
 config = tomllib.loads((root / "config-optional.toml").read_text(encoding="utf-8"))
@@ -85,4 +86,20 @@ lifecycle = (skill / "references/SKILL-LIFECYCLE.md").read_text(encoding="utf-8"
 assert "Coordinator reports gaps, never invokes manager" in lifecycle
 assert "relays exact owned changes to coordinator for Git" in lifecycle
 assert "Supervisor reports gaps, never invokes manager" not in lifecycle
-print("PASS: 15 roles, Luna high, routing, batch gates, documentation, skill authority and external-change policy and principal-engineer Supervisor")
+language = (skill / "references/LANGUAGE.md").read_text(encoding="utf-8")
+assert "English-first" in skill_text and "LANGUAGE.md" in skill_text
+assert "Language boundary" in sup and "Respond to the user in their language" in sup
+assert "English is mandatory" in protocol
+assert "hidden reasoning language cannot be inspected or guaranteed" in language
+assert "Preserve the original bytes of USER_REQUESTS" in language
+# Detect accidental Cyrillic in the English CCO distribution, not target-project data.
+# This is a script-range check, not a general natural-language detector.
+english_files = [
+    *agents.glob("*.toml"), *skill.rglob("*.md"), *skill.rglob("*.yaml"),
+    root / "README.md", root / "PROMPTS.md", root / "VALIDATION.md",
+    root / "CODEX-COMPATIBILITY.md", root / "AGENTS-append.md",
+    root / "CHANGELOG.md", root / "config-optional.toml",
+]
+for p in english_files:
+    assert not re.search(r"[\u0400-\u052f]", p.read_text(encoding="utf-8")), p
+print("PASS: 15 roles, model assignments, routing, ownership, batch gates and English-first instructions")
