@@ -2,7 +2,7 @@
 
 **A product-minded engineering team for OpenAI Codex.**
 
-Codex Context Orchestration (CCO) turns a single coding session into a coordinated software development workflow. A capable Supervisor understands the product, investigates the hard problems and decides what should be built. A lightweight Orchestrator and specialized agents deliver coherent changes, validate the result and keep development moving.
+Codex Context Orchestration (CCO) turns a single coding session into a coordinated software development workflow. The Supervisor understands the product, investigates the hard problems and decides what should be built. The Orchestrator and specialized agents deliver coherent changes, validate the result and keep development moving.
 
 Install CCO once in your user environment, then invoke it in any local project. Your application remains independent of the orchestration framework.
 
@@ -16,7 +16,7 @@ CCO addresses these problems through a deliberate division of responsibility:
 | --- | --- |
 | The agent solves the wrong problem | A product-aware Supervisor investigates evidence and chooses the engineering direction. |
 | Too much coordination, too little code | Related changes are delivered in module-sized waves rather than individual microtasks. |
-| Expensive reasoning used for routine work | A stronger model handles strategy; economical agents implement and integrate. |
+| Expensive reasoning used for routine work | Stronger models handle strategy, coordination and integration; Luna programmers execute independent packages in parallel. |
 | Passing tests without a useful product | Behavioral acceptance, risk-based verification and periodic end-user QA. |
 | Lost requirements after a new chat | A compact project roadmap and durable user requirements. |
 | Excessive skills, documentation and dependencies | Reuse first, evidence-based skill selection and minimal complete solutions. |
@@ -27,15 +27,15 @@ CCO addresses these problems through a deliberate division of responsibility:
 
 ```mermaid
 flowchart TD
-    U["User and product context"] <--> S["Supervisor · GPT-6.2 Sol / High"]
-    S --> O["Orchestrator · GPT-6 Luna / High"]
+    U["User and product context"] <--> S["Supervisor · user-selected / CLI Sol High"]
+    S --> O["Orchestrator · GPT-6.2 Sol / High"]
     S --> QA["Product QA"]
     S --> SM["Skill Manager"]
     S --> WR["Web Research"]
     O --> WR
     O --> A["Architect"]
     O --> PE["Prompt Engineer"]
-    O --> W["Luna implementation and support roles"]
+    O --> W["1–10 parallel Luna / Max programmers"]
     W --> O
     A --> O
     PE --> O
@@ -44,18 +44,27 @@ flowchart TD
 
 The **Supervisor** is the primary Codex conversation. It reads the project concept and requirements, can directly inspect relevant code and external evidence, challenges weak assumptions and provides a concrete engineering mission. It does not implement product code or commit changes.
 
-The **Orchestrator** translates that mission into broad work packages, implements small low-risk fixes itself, assigns exclusive write scopes, integrates results and owns verification and local Git operations.
+The **Orchestrator** translates that mission into broad work packages, implements small low-risk fixes itself, selects 1–10 ready independent programming packages, assigns exclusive write scopes, integrates results and owns verification and local Git operations.
 
 The **15 custom agents** include the Orchestrator, nine economical engineering/support roles, four Terra specialists and one Sol Architect. Specialists are invoked when their expertise adds value, not as mandatory workflow stages.
 
 | Roles | Recommended model / reasoning |
 | --- | --- |
-| Supervisor (primary session) | GPT-6.2 Sol / High; Astra optional for exceptional complexity |
-| Orchestrator, Implementer, Debugger, Discovery, Optimizer, Verifier, Reviewer, Test Writer, Docs, Researcher | GPT-6 Luna / High |
+| Supervisor (primary interactive session) | User-selected model and reasoning |
+| Supervisor (agent-initiated CLI) | GPT-6.2 Sol / High by default |
+| Orchestrator | GPT-6.2 Sol / High |
+| Implementer, Debugger, Optimizer, Test Writer (programming) | GPT-6 Luna / Max |
+| Discovery, Verifier, Reviewer, Docs, Researcher | GPT-6 Luna / High |
 | Product QA, Web Research, Skill Manager, Prompt Engineer | GPT-6.1 Terra / Medium |
 | Architect | GPT-6.2 Sol / High |
 
-These are the distributed role configurations, subject to model availability in your Codex client. The root model is selected in the client, not forced globally.
+These are the distributed role configurations, subject to model availability in your Codex client. The root model is selected in the client or explicitly defaulted for CCO CLI runs, not forced globally.
+
+### Adaptive parallel implementation
+
+The Orchestrator can spawn multiple instances of the same programming role; ten different role definitions are not required. It dispatches between one and ten independent packages at once, depending on ready work, dependencies, risk, file ownership and client capacity. Shared interfaces are agreed before dependent work; shared files and environment changes are serialized. Freed slots can be reused for ready work; one consolidated verification and integration pass follows the wave.
+
+Merge the recommended session-wide limit of **12 open spawned threads**: one Orchestrator, up to ten programmers, and one reserve for specialist/control work. The primary Supervisor is excluded. Idle open threads also count, and real client/account limits may be lower. If fewer slots are available, queue the remainder and use smaller dispatch windows. Max reasoning and parallelism can increase total credit use; neither ten-way speedup nor simultaneous capacity is guaranteed.
 
 ## Engineering principles
 
@@ -84,18 +93,35 @@ Copy these directories into your user environment, preserving unrelated files:
 | --- | --- |
 | `codex-home/agents/` (contents) | `~/.codex/agents/` |
 | `skills/cco-orchestration/` (whole folder) | `~/.agents/skills/cco-orchestration/` |
+| `codex-home/cco-supervisor.config.toml` | `~/.codex/cco-supervisor.config.toml` (CLI profile) |
 
-On Windows, `~` is normally `%USERPROFILE%`. If `CODEX_HOME` is configured, use its `agents` directory instead. WSL and cloud environments may require their own installation.
+On Windows, `~` is normally `%USERPROFILE%`. If `CODEX_HOME` is configured, use that directory for the profile and its `agents` subdirectory for roles. WSL and cloud environments may require their own installation.
 
-Optional: merge supported settings from [config-optional.toml](config-optional.toml) into your existing Codex config. Add the optional [global AGENTS block](AGENTS-append.md) if useful. Never overwrite your entire configuration. On upgrades, replace the CCO role files and Skill folder, update any previously installed CCO block rather than duplicating it, and remove the obsolete `cco_innovation.toml` from pre-v5 installations only. Preserve other agents and skills.
+To enable the recommended parallel capacity in interactive sessions, merge supported settings from [config-optional.toml](config-optional.toml) into your existing Codex config; replace an old limit or legacy `agents.max_threads` alias rather than keeping conflicting keys. The CLI profile already contains the recommended capacity. Add the optional [global AGENTS block](AGENTS-append.md) if useful. Never overwrite your entire configuration. On upgrades, replace the CCO role files and Skill folder, install/update the CLI profile, update any previously installed CCO block rather than duplicating it, and remove the obsolete `cco_innovation.toml` from pre-v5 installations only. Preserve other agents and skills.
 
-Open a new Codex session in your application repository, select GPT-6.2 Sol / High when available, then explicitly invoke the Skill:
+Open a new Codex session in your application repository, select your preferred Supervisor model and reasoning (Sol / High is a suitable starting point), then explicitly invoke the Skill:
 
 ```text
 $cco-orchestration DEVELOP
 ```
 
 You can give additional goals and constraints in any language. CCO does not activate for ordinary coding requests.
+
+### Agent-initiated CLI runs
+
+From the target repository, launch CCO using the installed profile:
+
+```sh
+codex exec --profile cco-supervisor '$cco-orchestration DEVELOP'
+```
+
+This defaults to GPT-6.2 Sol / High and the 12-thread budget without changing the user's ordinary Codex defaults. When trusted project settings may override profile defaults, use explicit CLI flags (subject to administrator policy):
+
+```sh
+codex exec --profile cco-supervisor --model gpt-6.2-sol -c 'model_reasoning_effort="high"' -c agents.max_concurrent_threads_per_session=12 '$cco-orchestration DEVELOP'
+```
+
+Use the appropriate mode and mission; retain normal permission and approval boundaries. A bare `codex exec` without the CCO profile or explicit model/effort flags retains ordinary client defaults.
 
 ## Choose a mode
 
@@ -150,6 +176,6 @@ Requires Python 3.11 or newer; no third-party packages.
 
 ## A short history
 
-CCO began as a multi-level agent hierarchy inspired by professional software teams. It moved to global Skills, then introduced specialized research and QA, larger delivery waves, durable product context and explicit protection of user changes. Later revisions gave the Supervisor more engineering autonomy and adopted English as the internal working language. The guiding lesson is simple: effective orchestration should improve the product, not maximize the number of agents or procedures.
+CCO began as a multi-level agent hierarchy inspired by professional software teams. It moved to global Skills, then introduced specialized research and QA, larger delivery waves, durable product context and explicit protection of user changes. Later revisions gave the Supervisor more engineering autonomy and adopted English as the internal working language. The latest revision strengthens the Orchestrator and enables adaptive parallel programming with Luna at maximum reasoning. The guiding lesson is simple: effective orchestration should improve the product, not maximize the number of agents or procedures.
 
 For the detailed release history, see [CHANGELOG.md](CHANGELOG.md).

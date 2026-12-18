@@ -1,13 +1,13 @@
 # CCO launch prompts
 
-Invoke the Skill explicitly in a new Codex session. Select GPT-6.2 Sol / High for Supervisor when available. The short commands in each example are sufficient; the optional additional text narrows or clarifies your goals. You can write your request in any language. Internal coordination is English, and the Supervisor replies in your language. See [Russian user examples](PROMPTS-RU.md) if preferred.
+Invoke the Skill explicitly in a new Codex session. Choose the interactive Supervisor model and reasoning in the client; agent-initiated CLI runs use the cco-supervisor profile (GPT-6.2 Sol / High by default). The short commands in each example are sufficient; the optional additional text narrows or clarifies your goals. You can write your request in any language. Internal coordination is English, and the Supervisor replies in your language. See [Russian user examples](PROMPTS-RU.md) if preferred.
 
 ## Build an application
 
 ```text
 $cco-orchestration BUILD
 
-Build a working MVP from the project concept and requirements. Use Luna for a known foundation and Architect for genuinely complex or uncertain architecture. Implement core workflows, build and run the app, validate real E2E scenarios and perform final independent verification and Product QA. Provide startup instructions and remaining limitations.
+Build a working MVP from the project concept and requirements. Dispatch 1–10 independent Luna/Max programming packages as justified; serialize dependencies and shared write paths. Use Luna for a known foundation and Architect for genuinely complex or uncertain architecture. Implement core workflows, build and run the app, validate real E2E scenarios and perform final independent verification and Product QA. Provide startup instructions and remaining limitations.
 ```
 
 ## Continue development

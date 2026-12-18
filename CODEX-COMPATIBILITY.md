@@ -6,13 +6,13 @@ This document records the assumptions behind CCO's distribution, based on the of
 
 - Custom agents use one standalone TOML per role, with name, description and developer_instructions; model and model_reasoning_effort override role defaults. User-level agents reside in ~/.codex/agents (or CODEX_HOME/agents), with project agents in .codex/agents.
 - Sandbox, approval, provider and MCP access are inherited from the parent environment. Role instructions and file leases are not ACLs. The supported features.request_permissions_tool=false setting on three specialists reduces permission-request tools but does not create a sandbox.
-- The optional [agents] enabled and max_concurrent_threads_per_session settings reflect the documented configuration reviewed for CCO; verify current schema. Do not rely on legacy max_depth without checking the client; max_threads is a legacy alias. Native nesting, messaging and network availability vary. Use only actually exposed tools.
+- The optional [agents] enabled and max_concurrent_threads_per_session settings use the documented session-wide limit key, configured by CCO to allow 12 open spawned threads excluding the primary (one coordinator, ten programmers, one reserve). Idle open threads count as well; verify actual client/account capacity. Do not rely on legacy max_depth without checking the client; max_threads is a legacy alias. Native nesting, messaging and network availability vary. Use only actually exposed tools.
 - The global Skill lives in ~/.agents/skills; project skills in .agents/skills. YAML name/description, references and agents/openai.yaml policy.allow_implicit_invocation=false enable explicit invocation and progressive disclosure. Skills do not grant file permissions; verify installer destination and revision.
 - CCO does not ship global hooks. Command and MCP hook support, event output schemas and trust requirements vary by client; some prompt/agent handlers may be parsed but skipped. Do not reuse Stop output fields as a universal PreToolUse response or bypass trust. Prefer narrowly scoped deterministic project checks.
 
 ## Models and workflow
 
-The 15 custom agents carry explicit model and reasoning settings: Luna/high, Terra/medium, Architect Sol/high. Supervisor is the primary chat, recommended GPT-6.2 Sol / High with optional Astra for exceptional complexity; choose it in the client. CCO does not change normal session defaults. The current workflow uses outcome-level direction, proportionate research and progressive disclosure rather than copying internal ChatGPT prompts. Availability, permissions, memory and tools may differ between clients. Skill authority and concurrent-file protections are instructions rather than hard enforcement. Ponytail is not installed; only selected principles are adapted.
+The 15 custom agents carry explicit settings: Orchestrator and Architect GPT-6.2 Sol/high; Implementer, Debugger, Optimizer, Test Writer GPT-6 Luna/max; Discovery, Docs, Reviewer, Researcher, Verifier GPT-6 Luna/high; four Terra specialists GPT-6.1 Terra/medium. Luna supports Max, not Ultra. Interactive Supervisor is selected by the user; CCO CLI launch uses the installed cco-supervisor.config.toml profile, or explicit --model gpt-6.2-sol and -c model_reasoning_effort="high" flags when project overrides must be superseded. Do not change ordinary session defaults. Explicit native role/model settings must actually be honored; unavailable effort/model or unsupported nested delegation is a reported limitation, never silently substituted. The 12-thread setting is a requested limit, not a runtime guarantee; adapt dispatch to real available capacity. The current workflow uses outcome-level direction, proportionate research and progressive disclosure rather than copying internal ChatGPT prompts. Availability, permissions, memory and tools may differ between clients. Skill authority and concurrent-file protections are instructions rather than hard enforcement. Ponytail is not installed; only selected principles are adapted.
 
 ## Language
 
@@ -20,6 +20,9 @@ English is CCO's internal working language, while the Supervisor communicates in
 
 ## References
 
+- [Models](https://learn.chatgpt.com/docs/models)
+- [CLI reference](https://learn.chatgpt.com/docs/cli/reference)
+- [Advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)
 - [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 - [Build skills](https://learn.chatgpt.com/docs/build-skills)
 - [Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)

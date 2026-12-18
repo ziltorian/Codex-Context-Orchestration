@@ -1,0 +1,10 @@
+# Install as $CODEX_HOME/cco-supervisor.config.toml (default ~/.codex).
+# Select only for CCO CLI Supervisor runs: codex exec --profile cco-supervisor ...
+# Explicit CLI flags and trusted project config may override profile values.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+
+[agents]
+enabled = true
+# Primary excluded: coordinator + ten programmers + one reserve.
+max_concurrent_threads_per_session = 12

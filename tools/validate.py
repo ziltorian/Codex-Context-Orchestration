@@ -5,10 +5,11 @@ import tomllib
 
 root = Path(__file__).resolve().parents[1]
 agents = root / "codex-home" / "agents"
-ordinary = {"orchestrator", "discovery", "implementer", "debugger", "verifier",
-            "reviewer", "test_writer", "optimizer", "docs", "researcher"}
+programming = {"implementer", "debugger", "optimizer", "test_writer"}
+support = {"discovery", "verifier", "reviewer", "docs", "researcher"}
+sol = {"orchestrator", "architect"}
 terra = {"product_qa", "web_research", "skill_manager", "prompt_engineer"}
-expected = ordinary | terra | {"architect"}
+expected = programming | support | sol | terra
 assert {p.stem for p in agents.glob("*.toml")} == {"cco_" + n for n in expected}
 for role in sorted(expected):
     p = agents / f"cco_{role}.toml"
@@ -16,8 +17,8 @@ for role in sorted(expected):
     assert data["name"] == p.stem
     assert data["description"] and data["developer_instructions"]
     assert "English is the CCO internal working language." in data["developer_instructions"], p
-    model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role == "architect" else "gpt-6-luna"
-    effort = "medium" if role in terra else "high"
+    model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role in sol else "gpt-6-luna"
+    effort = "medium" if role in terra else "max" if role in programming else "high"
     assert data["model"] == model and data["model_reasoning_effort"] == effort, p
     assert not ({"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"} & data.keys()), p
     if role in {"web_research", "skill_manager", "prompt_engineer"}:
@@ -34,6 +35,18 @@ for name in refs:
     assert (skill / "references" / f"{name}.md").is_file(), name
 config = tomllib.loads((root / "config-optional.toml").read_text(encoding="utf-8"))
 assert config["agents"]["enabled"] is True
+max_programmers = 10
+session_budget = 1 + max_programmers + 1  # coordinator + programmers + reserve
+assert config["agents"]["max_concurrent_threads_per_session"] == session_budget
+assert "max_threads" not in config["agents"] and "max_depth" not in config["agents"]
+assert "model" not in config and "model_reasoning_effort" not in config
+profile_path = root / "codex-home" / "cco-supervisor.config.toml"
+profile = tomllib.loads(profile_path.read_text(encoding="utf-8"))
+assert profile == {
+    "model": "gpt-6.2-sol", "model_reasoning_effort": "high",
+    "agents": {"enabled": True, "max_concurrent_threads_per_session": session_budget},
+}
+assert "hooks" not in profile
 assert "hooks" not in config and not list(root.rglob("hooks.json"))
 for p in [skill / "SKILL.md", *skill.glob("references/*.md"), root / "README.md"]:
     text = p.read_text(encoding="utf-8")
@@ -90,6 +103,19 @@ language = (skill / "references/LANGUAGE.md").read_text(encoding="utf-8")
 assert "English-first" in skill_text and "LANGUAGE.md" in skill_text
 assert "Language boundary" in sup and "Respond to the user in their language" in sup
 assert "English is mandatory" in protocol
+assert "1–10" in orch and "1–10" in protocol
+assert "12 open spawned threads" in orch
+assert "12 open spawned-agent threads" in protocol
+assert "before waiting" in orch and "before waiting" in protocol
+assert "queue" in orch and "queue remaining work" in protocol
+assert "default max two executing leaves" not in orch
+assert "1–2 broad packages by default" not in protocol
+assert "Default <=2 executing leaves" not in protocol
+assert "excluding the always-on Supervisor and Orchestrator" in orch
+readme = (root / "README.md").read_text(encoding="utf-8")
+assert "codex exec --profile cco-supervisor" in readme
+assert "12 open spawned threads" in readme
+assert "User-selected model and reasoning" in readme
 assert "hidden reasoning language cannot be inspected or guaranteed" in language
 assert "Preserve the original bytes of USER_REQUESTS" in language
 # Detect accidental Cyrillic in the English CCO distribution, not target-project data.
@@ -98,8 +124,8 @@ english_files = [
     *agents.glob("*.toml"), *skill.rglob("*.md"), *skill.rglob("*.yaml"),
     root / "README.md", root / "PROMPTS.md", root / "VALIDATION.md",
     root / "CODEX-COMPATIBILITY.md", root / "AGENTS-append.md",
-    root / "CHANGELOG.md", root / "config-optional.toml",
+    root / "CHANGELOG.md", root / "config-optional.toml", profile_path,
 ]
 for p in english_files:
     assert not re.search(r"[\u0400-\u052f]", p.read_text(encoding="utf-8")), p
-print("PASS: 15 roles, model assignments, routing, ownership, batch gates and English-first instructions")
+print("PASS: 15 roles, Sol/High CLI Supervisor and Orchestrator, Luna/Max programming, 12-thread budget, routing, ownership, batch gates and English-first instructions")

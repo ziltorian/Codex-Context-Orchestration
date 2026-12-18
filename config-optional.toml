@@ -2,6 +2,10 @@
 # Confirm installed client schema.
 [agents]
 enabled = true
-max_concurrent_threads_per_session = 4
+# 1 Orchestrator + up to 10 programmers + 1 spare specialist/control slot.
+# The primary Supervisor is not counted. Replace any legacy agents.max_threads
+# alias rather than keeping conflicting limits.
+max_concurrent_threads_per_session = 12
 # Do not set legacy depth controls without verifying actual client.
-# Root model selected per session; roles carry model/effort. No global hooks.
+# Interactive root model selected in the client; roles carry model/effort.
+# For CCO CLI runs install and select cco-supervisor.config.toml. No global hooks.

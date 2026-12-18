@@ -1,5 +1,11 @@
 # Changelog
 
+## v11.0 — stronger coordination and adaptive parallel programming
+- Interactive Supervisor model remains user-controlled; dedicated CLI profile defaults to GPT-6.2 Sol / High without changing ordinary sessions.
+- Orchestrator uses GPT-6.2 Sol / High; Implementer, Debugger, Optimizer and Test Writer use GPT-6 Luna / Max. Other specialist settings are unchanged.
+- Dispatch 1–10 concurrent independent programming packages, with a 12-open-thread session budget (coordinator, ten programmers, one reserve; primary excluded). Respect actual capacity, dependencies, exclusive leases, refill and consolidated verification.
+- Updated distribution checks and live acceptance scenarios; runtime concurrency and cost remain unmeasured.
+
 ## v10.0 — English-first orchestration
 - English internal planning, delegation, coordination and reports across Supervisor and all 15 subagents; user-facing Supervisor remains multilingual.
 - Preserve project language, user text, exact literals and runtime AI contracts; no automatic translation of target artifacts.
