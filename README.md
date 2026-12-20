@@ -19,7 +19,7 @@ CCO addresses these problems through a deliberate division of responsibility:
 | Expensive reasoning used for routine work | Stronger models handle strategy, coordination and integration; Luna programmers execute independent packages in parallel. |
 | Passing tests without a useful product | Behavioral acceptance, risk-based verification and periodic end-user QA. |
 | Lost requirements after a new chat | A compact project roadmap and durable user requirements. |
-| Excessive skills, documentation and dependencies | Reuse first, evidence-based skill selection and minimal complete solutions. |
+| Unfamiliar capabilities or tooling gaps | Discover relevant skills, tools and practitioner methods, then verify a small real example before selecting a workflow. |
 | Agents undo concurrent user changes | Unknown changes and deletions are protected, never automatically restored. |
 | Multilingual coordination overhead | English internally; the Supervisor communicates in your language. |
 
@@ -35,7 +35,7 @@ flowchart TD
     O --> WR
     O --> A["Architect"]
     O --> PE["Prompt Engineer"]
-    O --> W["1–10 parallel Luna / Max programmers"]
+    O --> W["1–10 parallel Luna / High programmers"]
     W --> O
     A --> O
     PE --> O
@@ -44,7 +44,7 @@ flowchart TD
 
 The **Supervisor** is the primary Codex conversation. It reads the project concept and requirements, can directly inspect relevant code and external evidence, challenges weak assumptions and provides a concrete engineering mission. It does not implement product code or commit changes.
 
-The **Orchestrator** translates that mission into broad work packages, implements small low-risk fixes itself, selects 1–10 ready independent programming packages, assigns exclusive write scopes, integrates results and owns verification and local Git operations.
+The **Orchestrator** translates that mission into broad work packages, implements small low-risk fixes itself, selects only enough ready independent programmers to justify parallel work, assigns exclusive write scopes, integrates results and owns verification and local Git operations.
 
 The **15 custom agents** include the Orchestrator, nine economical engineering/support roles, four Terra specialists and one Sol Architect. Specialists are invoked when their expertise adds value, not as mandatory workflow stages.
 
@@ -53,7 +53,7 @@ The **15 custom agents** include the Orchestrator, nine economical engineering/s
 | Supervisor (primary interactive session) | User-selected model and reasoning |
 | Supervisor (agent-initiated CLI) | GPT-6.2 Sol / High by default |
 | Orchestrator | GPT-6.2 Sol / High |
-| Implementer, Debugger, Optimizer, Test Writer (programming) | GPT-6 Luna / Max |
+| Implementer, Debugger, Optimizer, Test Writer (programming) | GPT-6 Luna / High |
 | Discovery, Verifier, Reviewer, Docs, Researcher | GPT-6 Luna / High |
 | Product QA, Web Research, Skill Manager, Prompt Engineer | GPT-6.1 Terra / Medium |
 | Architect | GPT-6.2 Sol / High |
@@ -62,9 +62,9 @@ These are the distributed role configurations, subject to model availability in 
 
 ### Adaptive parallel implementation
 
-The Orchestrator can spawn multiple instances of the same programming role; ten different role definitions are not required. It dispatches between one and ten independent packages at once, depending on ready work, dependencies, risk, file ownership and client capacity. Shared interfaces are agreed before dependent work; shared files and environment changes are serialized. Freed slots can be reused for ready work; one consolidated verification and integration pass follows the wave.
+The Orchestrator can spawn multiple instances of the same programming role; ten different role definitions are not required. Start with one to three programmers by default. Expand toward ten only when packages are genuinely independent, substantial enough to benefit from parallel work, and the expected wall-time gain justifies their additional model and tool usage. Shared interfaces are agreed before dependent work; shared files and environment changes are serialized. Freed slots can be reused for ready work; one consolidated verification and integration pass follows the wave.
 
-Merge the recommended session-wide limit of **12 open spawned threads**: one Orchestrator, up to ten programmers, and one reserve for specialist/control work. The primary Supervisor is excluded. Idle open threads also count, and real client/account limits may be lower. If fewer slots are available, queue the remainder and use smaller dispatch windows. Max reasoning and parallelism can increase total credit use; neither ten-way speedup nor simultaneous capacity is guaranteed.
+The recommended session-wide limit is a **ceiling of 12 open spawned threads**, not a target: one Orchestrator, up to ten programmers, and one reserve for specialist/control work. The primary Supervisor is excluded. Idle open threads also count, and real client/account limits may be lower. Codex subagents perform their own model and tool work and consume additional tokens; queue excess work rather than opening agents merely because slots exist. Neither ten-way speedup nor simultaneous capacity is guaranteed.
 
 ## Engineering principles
 
@@ -72,7 +72,8 @@ Merge the recommended session-wide limit of **12 open spawned threads**: one Orc
 - **Batch delivery.** Discover related work once, deliver a coherent module or a group of tasks, consolidate verification, and create one local commit per verified wave when authorized. No mandatory approval or review for every patch.
 - **Minimal complete solutions.** Reuse existing code, platform capabilities and dependencies before introducing new complexity. Simplicity must not remove necessary functionality, security or regression coverage.
 - **Evidence over confidence.** Passing tests are useful only when they establish the required behavior. High-risk changes and final readiness gates retain independent verification. Unrun checks are not passes.
-- **Selective expertise.** Research uses multiple independent sources where available. Product QA evaluates actual user journeys. Architect handles difficult design decisions. Prompt Engineer owns the application's substantive AI prompts and contracts. Only the Supervisor can commission Skill Manager; only the manager may create or install development skills, with provenance and independent value checks.
+- **Selective expertise and capability discovery.** Use specialists only when they add value. When a material task area is unfamiliar, previously untried in the project or quality-critical, inspect relevant user skills, installed tools and current ecosystem methods before committing to an approach. Treat the installed inventory as a starting point, not the limit. Compare evidence and smoke-test the selected capability; skip research and installation for routine covered work. Only the Supervisor can commission Skill Manager; only the manager may create or install development skills.
+- **Codebase maps.** When a large or cross-module project already has a Graphify map, use scoped graph queries to find relevant symbols and relationships before broad source reads. Verify important conclusions in source and tests. The map is a navigation index, not the source of truth; Obsidian export is an optional human view.
 - **Context continuity.** Recover product intent, requirements and pending work from compact documentation rather than repeating the entire investigation.
 - **English-first collaboration.** Internal missions, planning, agent messages and reports use concise English. Speak to the Supervisor in your own language. Existing project documents, UI strings and runtime prompts retain their required language. Token savings are model-dependent and not yet measured for CCO.
 
@@ -170,12 +171,12 @@ Requires Python 3.11 or newer; no third-party packages.
 
 - [Launch prompts](PROMPTS.md) and [validation scenarios](VALIDATION.md)
 - [Supervisor](skills/cco-orchestration/references/SUPERVISOR.md), [workflow protocol](skills/cco-orchestration/references/PROTOCOL.md), [modes](skills/cco-orchestration/references/MODES.md), [specialist routing](skills/cco-orchestration/references/SPECIALISTS.md)
-- [Language policy](skills/cco-orchestration/references/LANGUAGE.md), [documentation standard](skills/cco-orchestration/references/DOCUMENTATION.md), [migration](skills/cco-orchestration/references/MIGRATION.md), [concurrent-change protection](skills/cco-orchestration/references/CONCURRENT-CHANGES.md)
+- [Language policy](skills/cco-orchestration/references/LANGUAGE.md), [documentation standard](skills/cco-orchestration/references/DOCUMENTATION.md), [migration](skills/cco-orchestration/references/MIGRATION.md), [concurrent-change protection](skills/cco-orchestration/references/CONCURRENT-CHANGES.md), [codebase maps](skills/cco-orchestration/references/CODE-MAP.md)
 - [Skill lifecycle](skills/cco-orchestration/references/SKILL-LIFECYCLE.md), [prompt engineering](skills/cco-orchestration/references/PROMPT-ENGINEERING.md), [research workflow](skills/cco-orchestration/references/WEB-RESEARCH.md), [external sources](skills/cco-orchestration/references/SOURCE-CATALOG.md)
 - [Codex compatibility](CODEX-COMPATIBILITY.md)
 
 ## A short history
 
-CCO began as a multi-level agent hierarchy inspired by professional software teams. It moved to global Skills, then introduced specialized research and QA, larger delivery waves, durable product context and explicit protection of user changes. Later revisions gave the Supervisor more engineering autonomy and adopted English as the internal working language. The latest revision strengthens the Orchestrator and enables adaptive parallel programming with Luna at maximum reasoning. The guiding lesson is simple: effective orchestration should improve the product, not maximize the number of agents or procedures.
+CCO began as a multi-level agent hierarchy inspired by professional software teams. It moved to global Skills, then introduced specialized research and QA, larger delivery waves, durable product context and explicit protection of user changes. Later revisions gave the Supervisor more engineering autonomy and adopted English as the internal working language. The latest revision improves capability discovery, progressive codebase navigation and usage-aware parallelism, with Luna programmers at High reasoning. The guiding lesson is simple: effective orchestration should improve the product, not maximize the number of agents or procedures.
 
 For the detailed release history, see [CHANGELOG.md](CHANGELOG.md).

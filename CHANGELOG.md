@@ -1,5 +1,12 @@
 # Changelog
 
+## v12.0 — lower-cost programming and evidence-led code navigation
+- Set Implementer, Debugger, Optimizer and Test Writer to GPT-6 Luna / High instead of Max.
+- Make 1–3 programmers the normal dispatch size; scale toward ten only for substantial independent work where expected elapsed-time gains justify additional model/tool usage. Keep 12 open threads as a ceiling, not a target.
+- Add capability discovery for unfamiliar, previously untried or quality-critical subproblems: inspect relevant skills and tools, research specialist methods, compare candidates and smoke-test before production use. Routine covered work skips the research ritual.
+- Add optional Graphify code-map navigation with progressive scoped queries, source verification and optional Obsidian export; do not force graph generation or treat inferred edges as proof.
+- Compact stale duplicated role-policy text while preserving ownership, permission, user-change and Git boundaries.
+
 ## v11.0 — stronger coordination and adaptive parallel programming
 - Interactive Supervisor model remains user-controlled; dedicated CLI profile defaults to GPT-6.2 Sol / High without changing ordinary sessions.
 - Orchestrator uses GPT-6.2 Sol / High; Implementer, Debugger, Optimizer and Test Writer use GPT-6 Luna / Max. Other specialist settings are unchanged.

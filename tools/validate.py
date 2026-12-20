@@ -18,7 +18,7 @@ for role in sorted(expected):
     assert data["description"] and data["developer_instructions"]
     assert "English is the CCO internal working language." in data["developer_instructions"], p
     model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role in sol else "gpt-6-luna"
-    effort = "medium" if role in terra else "max" if role in programming else "high"
+    effort = "medium" if role in terra else "high"
     assert data["model"] == model and data["model_reasoning_effort"] == effort, p
     assert not ({"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"} & data.keys()), p
     if role in {"web_research", "skill_manager", "prompt_engineer"}:
@@ -75,7 +75,7 @@ for n in sorted(expected - {"orchestrator"}):
     leaf_text = (agents / f"cco_{n}.toml").read_text(encoding="utf-8")
     assert "Do not stage or commit" in leaf_text, n
     assert "USER_REQUESTS" in leaf_text and "ROADMAP" in leaf_text and "USER_REQUIREMENTS" in leaf_text, n
-    assert "EXTERNAL" in leaf_text or "external/user-owned" in leaf_text, n
+    assert "EXTERNAL" in leaf_text or "external/user-owned" in leaf_text or "Unknown edits" in leaf_text, n
 documentation = (skill / "references/DOCUMENTATION.md").read_text(encoding="utf-8")
 migration = (skill / "references/MIGRATION.md").read_text(encoding="utf-8")
 assert all(n in documentation for n in ("README.md", "docs/FEATURES.md", "docs/ROADMAP.md", "docs/USER_REQUESTS.md", "SHA-256", "READY", "EACH wave", "untracked and ignored"))
@@ -103,7 +103,7 @@ language = (skill / "references/LANGUAGE.md").read_text(encoding="utf-8")
 assert "English-first" in skill_text and "LANGUAGE.md" in skill_text
 assert "Language boundary" in sup and "Respond to the user in their language" in sup
 assert "English is mandatory" in protocol
-assert "1–10" in orch and "1–10" in protocol
+assert "one to three" in orch and "ten is a ceiling" in orch.lower() and "1–10" in protocol
 assert "12 open spawned threads" in orch
 assert "12 open spawned-agent threads" in protocol
 assert "before waiting" in orch and "before waiting" in protocol
@@ -112,6 +112,9 @@ assert "default max two executing leaves" not in orch
 assert "1–2 broad packages by default" not in protocol
 assert "Default <=2 executing leaves" not in protocol
 assert "excluding the always-on Supervisor and Orchestrator" in orch
+assert "capability discovery" in orch and "installed tools" in orch
+assert "CODE-MAP.md" in skill_text and "Graphify" in (skill / "references" / "CODE-MAP.md").read_text(encoding="utf-8")
+assert all(tomllib.loads((agents / f"cco_{n}.toml").read_text(encoding="utf-8"))["model_reasoning_effort"] == "high" for n in programming)
 readme = (root / "README.md").read_text(encoding="utf-8")
 assert "codex exec --profile cco-supervisor" in readme
 assert "12 open spawned threads" in readme
@@ -128,4 +131,4 @@ english_files = [
 ]
 for p in english_files:
     assert not re.search(r"[\u0400-\u052f]", p.read_text(encoding="utf-8")), p
-print("PASS: 15 roles, Sol/High CLI Supervisor and Orchestrator, Luna/Max programming, 12-thread budget, routing, ownership, batch gates and English-first instructions")
+print("PASS: 15 roles, Sol/High CLI Supervisor and Orchestrator, Luna/High programming, 12-thread budget, routing, ownership, batch gates and English-first instructions")
