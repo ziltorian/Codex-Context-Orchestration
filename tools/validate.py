@@ -18,7 +18,7 @@ for role in sorted(expected):
     assert data["description"] and data["developer_instructions"]
     assert "English is the CCO internal working language." in data["developer_instructions"], p
     model = "gpt-6.1-terra" if role in terra else "gpt-6.2-sol" if role in sol else "gpt-6-luna"
-    effort = "medium" if role in terra else "max" if role in programming else "high"
+    effort = "medium" if role in terra else "high"
     assert data["model"] == model and data["model_reasoning_effort"] == effort, p
     assert not ({"sandbox_mode", "approval_policy", "model_provider", "mcp_servers"} & data.keys()), p
     if role in {"web_research", "skill_manager", "prompt_engineer"}:
